@@ -1,0 +1,45 @@
+:root {
+  --paper: #310d1c;
+  --paper-raised: #4a1a2e;
+  --surface: #ffffff;
+  --surface-soft: #fbf3f0;
+  --line: #e9dfdb;
+  --control: #8f7a80;
+  --ink: #302729;
+  --body: #5a4d50;
+  --wine: #77354d;
+  --wine-deep: #59253a;
+  --blush: #ffe1eb;
+  --on-paper: #f6dfe6;
+  --gold: #fdebb3;
+  --gold-ink: #5a3a08;
+  --success: #1f6b45;
+  --success-soft: #dff2e6;
+  --error: #b3202f;
+  --error-soft: #fdeaea;
+
+  --font-display: 'Prata', Georgia, serif;
+  --font-body: 'Golos Text Variable', system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.625rem);
+  --text-3xl: clamp(2.125rem, 1.5rem + 3vw, 3.25rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --radius-s: 12px;
+  --radius-m: 20px;
+  --radius-full: 999px;
+  --shadow: 0 10px 30px rgb(20 2 10 / 0.28);
+  --quick: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --tabbar: 68px;
+}

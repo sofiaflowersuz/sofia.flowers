@@ -1,0 +1,337 @@
+import { randomUUID } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { AdminOrder, CreateOrderInput, Order, OrderStatus, Page, PointsEntry, Product, SessionInfo } from '@sofia/shared';
+import { availableDates } from '@sofia/shared';
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
+import { readConfig } from '../src/config.js';
+import { connect, type Connection } from '../src/db/database.js';
+
+let connection: Connection;
+let app: NestExpressApplication;
+let base: string;
+
+beforeAll(async () => {
+  connection = await connect(undefined);
+  await connection.migrate();
+  const config = readConfig({ DEV_LOGIN: '1', ADMIN_EMAILS: 'boss@example.com' });
+  app = await createApp(config, connection.db, true);
+  await app.listen(0, '127.0.0.1');
+  base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}/api`;
+});
+
+afterAll(async () => {
+  await app?.close();
+  await connection?.close();
+});
+
+let visitor = 0;
+
+/** A browser of its own: it keeps its cookie, and has its own address for the rate limiter. */
+class Client {
+  private cookie = '';
+  private readonly ip = `10.0.${++visitor >> 8}.${visitor & 255}`;
+
+  async send<T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<{ status: number; body: T }> {
+    const response = await fetch(base + path, {
+      method,
+      redirect: 'manual',
+      headers: { 'content-type': 'application/json', cookie: this.cookie, 'x-forwarded-for': this.ip },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    for (const line of response.headers.getSetCookie()) if (line.startsWith('sofia_session=')) this.cookie = line.split(';')[0]!;
+    const text = await response.text();
+    return { status: response.status, body: (text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : {}) as T };
+  }
+
+  async signIn(email: string, ref?: string): Promise<this> {
+    expect((await this.send('POST', '/auth/dev', { email, ref })).status).toBe(204);
+    return this;
+  }
+
+  async user() {
+    return (await this.send<SessionInfo>('GET', '/auth/session')).body.user!;
+  }
+}
+
+const admin = () => new Client().signIn('boss@example.com');
+const customer = (ref?: string) => new Client().signIn(`${randomUUID()}@example.com`, ref);
+
+const CHEAP = 'osmon-pushti-buket'; // 300 000
+const DEAR = 'sofia-fuksiya-savat'; // 990 000
+
+function order(change: Partial<CreateOrderInput> = {}): CreateOrderInput {
+  return {
+    idempotencyKey: randomUUID(),
+    items: [{ productId: CHEAP, quantity: 1 }],
+    fulfillment: 'delivery',
+    deliveryMethod: 'courier',
+    slot: { date: availableDates(new Date())[1]!, start: '12:00', end: '15:00' },
+    district: 'yunusobod',
+    address: 'Amir Temur 1, 5',
+    phone: '+998 90 123 45 67',
+    isGift: false,
+    surprise: false,
+    pointsToUse: 0,
+    expectedAmountDue: 325_000,
+    ...change,
+  };
+}
+
+async function deliver(id: string, boss: Client, steps: OrderStatus[] = ['preparing', 'on_the_way', 'delivered']) {
+  for (const status of steps) expect((await boss.send('PATCH', `/admin/orders/${id}/status`, { status })).status).toBe(200);
+}
+
+async function give(client: Client, amount: number) {
+  const { id } = await client.user();
+  const result = await (await admin()).send('POST', `/admin/customers/${id}/adjust`, { amount, note: 'test' });
+  expect(result.status).toBe(200);
+}
+
+describe('catalogue', () => {
+  it('AC-1, AC-3: 13 flowers on the home page, points are 10 percent', async () => {
+    const { body } = await new Client().send<Product[]>('GET', '/products');
+    expect(body.filter((p) => p.onHome)).toHaveLength(13);
+    for (const p of body) expect(p.points).toBe(p.price / 10);
+    const sale = body.filter((p) => p.onSale);
+    expect(sale.length).toBeGreaterThan(0);
+    for (const p of sale) expect(p.oldPrice).toBeGreaterThan(p.price);
+  });
+});
+
+describe('orders', () => {
+  it('AC-4, AC-9: a guest pays cash, total is flowers plus delivery', async () => {
+    const { status, body } = await new Client().send<Order>('POST', '/orders', order());
+    expect(status).toBe(201);
+    expect(body).toMatchObject({
+      subtotal: 300_000, deliveryFee: 25_000, total: 325_000, amountDue: 325_000,
+      paymentMethod: 'cash', status: 'accepted', pointsEarned: 0,
+    });
+    expect(body.number).toBeGreaterThan(1000);
+  });
+
+  it.each([
+    ['courier above 600 000', { items: [{ productId: DEAR, quantity: 1 }], expectedAmountDue: 990_000 }, 0],
+    ['courier at exactly 600 000', { items: [{ productId: CHEAP, quantity: 2 }], expectedAmountDue: 625_000 }, 25_000],
+    ['express above 600 000', { items: [{ productId: DEAR, quantity: 1 }], deliveryMethod: 'express' as const, expectedAmountDue: 1_035_000 }, 45_000],
+    ['pickup', { fulfillment: 'pickup' as const, district: undefined, address: undefined, expectedAmountDue: 300_000 }, 0],
+  ])('AC-5: %s', async (_, change, fee) => {
+    const { status, body } = await new Client().send<Order>('POST', '/orders', order(change));
+    expect(status).toBe(201);
+    expect(body.deliveryFee).toBe(fee);
+  });
+
+  it.each([
+    ['no phone', { phone: '' }],
+    ['a foreign phone', { phone: '+79001234567' }],
+    ['delivery without an address', { address: ' ' }],
+    ['delivery without a district', { district: undefined }],
+    ['a district outside Tashkent', { district: 'samarqand' }],
+    ['a pin outside Tashkent', { pin: { lat: 39.65, lng: 66.96 } }],
+    ['a gift without the recipient phone', { isGift: true }],
+    ['an empty cart', { items: [] }],
+    ['a negative quantity', { items: [{ productId: CHEAP, quantity: -1 }] }],
+    ['negative points', { pointsToUse: -5000, expectedAmountDue: 330_000 }],
+  ])('AC-6, AC-7, AC-8: refuses %s', async (_, change) => {
+    expect((await new Client().send('POST', '/orders', order(change))).status).toBe(400);
+  });
+
+  it('refuses a price the customer did not see, a past slot and an unknown product', async () => {
+    const client = new Client();
+    expect((await client.send('POST', '/orders', order({ expectedAmountDue: 1 }))).body).toEqual({ code: 'price_changed' });
+    expect((await client.send('POST', '/orders', order({ slot: { date: '2020-01-01', start: '12:00', end: '13:00' } }))).body)
+      .toEqual({ code: 'slot_unavailable' });
+    expect((await client.send('POST', '/orders', order({ items: [{ productId: 'nope', quantity: 1 }] }))).body)
+      .toEqual({ code: 'product_unavailable' });
+  });
+
+  it('keeps gift details for the admin and drops them when it is not a gift', async () => {
+    const boss = await admin();
+    const gift = { recipientName: 'Lola', recipientPhone: '901112233', surprise: true };
+    const a = await new Client().send<Order>('POST', '/orders', order({ ...gift, isGift: true }));
+    const b = await new Client().send<Order>('POST', '/orders', order({ ...gift, isGift: false }));
+    const { items } = (await boss.send<Page<AdminOrder>>('GET', '/admin/orders')).body;
+    expect(items.find((o) => o.id === a.body.id)).toMatchObject({ recipientName: 'Lola', recipientPhone: '+998901112233', surprise: true });
+    expect(items.find((o) => o.id === b.body.id)).toMatchObject({ recipientName: null, recipientPhone: null, surprise: false });
+  });
+
+  it('sending the same order again, even at the same moment, creates one order and spends points once', async () => {
+    const client = await customer();
+    await give(client, 50_000);
+    const same = order({ pointsToUse: 25_000, expectedAmountDue: 300_000 });
+    const results = await Promise.all([1, 2, 3].map(() => client.send<Order>('POST', '/orders', same)));
+    expect(new Set(results.map((r) => r.body.number)).size).toBe(1);
+    expect((await client.user()).points).toBe(25_000);
+  });
+});
+
+describe('points', () => {
+  it('AC-10: points can pay for everything, delivery included', async () => {
+    const client = await customer();
+    await give(client, 345_000);
+    const { status, body } = await client.send<Order>('POST', '/orders',
+      order({ deliveryMethod: 'express', pointsToUse: 345_000, expectedAmountDue: 0 }));
+    expect(status).toBe(201);
+    expect(body).toMatchObject({ amountDue: 0, paymentMethod: 'points' });
+    expect((await client.user()).points).toBe(0);
+  });
+
+  it('cannot spend more than the balance, more than the total, or without signing in', async () => {
+    const client = await customer();
+    await give(client, 1_000);
+    const spend = order({ pointsToUse: 2_000, expectedAmountDue: 323_000 });
+    expect((await client.send('POST', '/orders', spend)).body).toEqual({ code: 'not_enough_points' });
+    expect((await client.send<Page<Order>>('GET', '/me/orders')).body.items).toHaveLength(0);
+    expect((await client.send('POST', '/orders', order({ pointsToUse: 400_000, expectedAmountDue: 0 }))).status).toBe(409);
+    expect((await new Client().send('POST', '/orders', spend)).status).toBe(401);
+  });
+
+  it('two orders at once cannot spend the same points', async () => {
+    const client = await customer();
+    await give(client, 100_000);
+    const results = await Promise.all([1, 2].map(() =>
+      client.send('POST', '/orders', order({ pointsToUse: 100_000, expectedAmountDue: 225_000 }))));
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect((await client.user()).points).toBe(0);
+  });
+
+  it('AC-12: points arrive only when the order is delivered, and only once', async () => {
+    const client = await customer();
+    const boss = await admin();
+    const { body } = await client.send<Order>('POST', '/orders',
+      order({ items: [{ productId: DEAR, quantity: 2 }], expectedAmountDue: 1_980_000 }));
+    await deliver(body.id, boss, ['preparing', 'on_the_way']);
+    expect((await client.user()).points).toBe(0);
+    await deliver(body.id, boss, ['delivered']);
+    expect((await client.user()).points).toBe(198_000);
+    expect((await boss.send('PATCH', `/admin/orders/${body.id}/status`, { status: 'delivered' })).status).toBe(409);
+    expect((await client.user()).points).toBe(198_000);
+  });
+
+  it('the ledger always adds up to the balance', async () => {
+    const { rows } = (await connection.db.execute(sql`
+      select c.id from customers c left join points_ledger l on l.customer_id = c.id
+      group by c.id having c.points_balance <> coalesce(sum(l.amount), 0)`)) as unknown as { rows: unknown[] };
+    expect(rows).toEqual([]);
+  });
+});
+
+describe('AC-14: referrals', () => {
+  it('pays 5000 once, after the friend’s first order is delivered', async () => {
+    const boss = await admin();
+    const host = await customer();
+    const friend = await customer((await host.user()).referralCode);
+    expect((await host.user()).points).toBe(0);
+    const first = await friend.send<Order>('POST', '/orders', order());
+    expect((await host.user()).points).toBe(0);
+    await deliver(first.body.id, boss);
+    expect((await host.user()).points).toBe(5_000);
+    const second = await friend.send<Order>('POST', '/orders', order());
+    await deliver(second.body.id, boss);
+    expect((await host.user()).points).toBe(5_000);
+
+    const { items } = (await host.send<Page<PointsEntry>>('GET', '/me/points')).body;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ reason: 'referral', amount: 5_000, orderNumber: null });
+  });
+
+  it('ignores a code used by someone already registered', async () => {
+    const boss = await admin();
+    const host = await customer();
+    const email = `${randomUUID()}@example.com`;
+    await new Client().signIn(email);
+    const old = await new Client().signIn(email, (await host.user()).referralCode);
+    const placed = await old.send<Order>('POST', '/orders', order());
+    await deliver(placed.body.id, boss);
+    expect((await host.user()).points).toBe(0);
+  });
+});
+
+describe('AC-13: game', () => {
+  async function play(client: Client, obstacles: number, secondsAgo = 60) {
+    const { id } = (await client.send<{ id: string }>('POST', '/game/start')).body;
+    await connection.db.execute(sql`update game_results set started_at = now() - make_interval(secs => ${secondsAgo}) where id = ${id}`);
+    return { id, result: await client.send<{ awarded?: number; code?: string }>('POST', `/game/${id}/finish`, { obstacles }) };
+  }
+
+  it('4 obstacles earn 1000, 3 earn nothing', async () => {
+    const client = await customer();
+    expect((await play(client, 3)).result.body.awarded).toBe(0);
+    expect((await play(client, 4)).result.body.awarded).toBe(1_000);
+    expect((await client.user()).points).toBe(1_000);
+    expect((await client.send('GET', '/game/stats')).body).toEqual({ best: 4 });
+  });
+
+  it('refuses a game saved twice, finished impossibly fast, or belonging to someone else', async () => {
+    const client = await customer();
+    const { id } = await play(client, 4);
+    expect((await client.send('POST', `/game/${id}/finish`, { obstacles: 4 })).body).toEqual({ code: 'game_already_saved' });
+    expect((await play(client, 4, 1)).result.body.code).toBe('game_too_fast');
+    const started = (await client.send<{ id: string }>('POST', '/game/start')).body.id;
+    expect((await (await customer()).send('POST', `/game/${started}/finish`, { obstacles: 0 })).status).toBe(409);
+    expect((await new Client().send('POST', '/game/start')).status).toBe(401);
+  });
+
+  it('stops paying at 25 000 for the account', async () => {
+    const client = await customer();
+    for (let i = 0; i < 25; i++) await play(client, 4);
+    expect((await client.user()).points).toBe(25_000);
+    expect((await play(client, 9)).result.body.awarded).toBe(0);
+    expect((await client.user()).points).toBe(25_000);
+  });
+});
+
+describe('access', () => {
+  it('admin pages are closed to guests and customers', async () => {
+    const client = await customer();
+    for (const path of ['/admin/orders', '/admin/customers']) {
+      expect((await new Client().send('GET', path)).status).toBe(401);
+      expect((await client.send('GET', path)).status).toBe(403);
+    }
+    const { id } = await client.user();
+    expect((await client.send('POST', `/admin/customers/${id}/adjust`, { amount: 1, note: 'x' })).status).toBe(403);
+  });
+
+  it('a customer sees only their own orders', async () => {
+    const one = await customer();
+    const two = await customer();
+    await one.send('POST', '/orders', order());
+    expect((await one.send<Page<Order>>('GET', '/me/orders')).body.items).toHaveLength(1);
+    expect((await two.send<Page<Order>>('GET', '/me/orders')).body.items).toHaveLength(0);
+  });
+
+  it('signing out ends the session', async () => {
+    const client = await customer();
+    expect((await client.send('POST', '/auth/logout')).status).toBe(204);
+    expect(await client.user()).toBeNull();
+  });
+
+  it('the developer sign-in does not exist in production', () => {
+    const production = { NODE_ENV: 'production', DEV_LOGIN: '1', DATABASE_URL: 'x', APP_URL: 'https://example.com' };
+    expect(readConfig(production).devLogin).toBe(false);
+    expect(() => readConfig({ NODE_ENV: 'production' })).toThrow();
+  });
+
+  it('admin can search customers, and adjusting cannot make a balance negative', async () => {
+    const boss = await admin();
+    const client = await customer();
+    const { id, email } = await client.user();
+    const found = await boss.send<Page<{ id: string }>>('GET', `/admin/customers?q=${encodeURIComponent(email)}`);
+    expect(found.body.items.map((c) => c.id)).toEqual([id]);
+    expect((await boss.send('POST', `/admin/customers/${id}/adjust`, { amount: -1, note: 'x' })).body).toEqual({ code: 'not_enough_points' });
+  });
+});
+
+describe('AC-15: Google sign-in', () => {
+  it('says so when Google is not configured', async () => {
+    expect((await new Client().send('GET', '/auth/google')).body).toEqual({ code: 'google_not_configured' });
+  });
+
+  it('refuses a callback that this browser did not start', async () => {
+    const response = await fetch(`${base}/auth/google/callback?code=abc&state=forged`, { redirect: 'manual' });
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('http://localhost:5173/kabinet?kirish=xato');
+  });
+});
