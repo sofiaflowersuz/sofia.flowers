@@ -4,13 +4,16 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
-  "regions": ["fra1"],
+  "regions": ["dub1"],
   "functions": {
     "api/index.js": { "maxDuration": 15, "excludeFiles": "node_modules/@electric-sql/**" }
   },
+  "redirects": [
+    { "source": "/:path((?!api/).*)", "has": [{ "type": "host", "value": "sofia-flowers-kappa.vercel.app" }], "destination": "https://sofiaflowers-uz.vercel.app/:path", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/((?!api/|assets/|products/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|products/|bouquets/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

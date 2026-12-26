@@ -32,7 +32,7 @@ function SignIn({ session }: { session: SessionInfo }) {
   });
   return (
     <section className="signin sheet">
-      <div className="signin-art" aria-hidden="true"><img src="/products/nozik-pushti-savat.webp" alt="" /></div>
+      <div className="signin-art" aria-hidden="true"><img src="/hero.webp" alt="" /></div>
       <div className="signin-body">
         <h2>{t.account.guestTitle}</h2>
         <p>{t.account.guestText}</p>

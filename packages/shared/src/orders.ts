@@ -11,8 +11,11 @@ export function nextStatus(status: OrderStatus, fulfillment: Fulfillment): Order
   return null;
 }
 
+export type ProductCategory = 'basket' | 'box' | 'bouquet' | 'roses';
+
 export interface Product {
   id: string;
+  category: ProductCategory;
   nameUz: string;
   nameRu: string;
   price: number;
@@ -77,8 +80,19 @@ export interface SessionUser {
   isAdmin: boolean;
 }
 
+export interface StaffMember {
+  id: string;
+  login: string;
+  name: string;
+  owner: boolean;
+}
+
+export const STAFF_LOGIN = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+
 export interface SessionInfo {
   user: SessionUser | null;
+  /** Who may open the admin panel in this browser: a staff member, or a customer listed in ADMIN_EMAILS. */
+  admin: { name: string; owner: boolean; staff: boolean } | null;
   googleEnabled: boolean;
   devLogin: boolean;
 }

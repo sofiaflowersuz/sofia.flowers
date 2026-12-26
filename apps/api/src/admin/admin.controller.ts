@@ -2,8 +2,8 @@ import { Body, Controller, Get, HttpCode, Inject, Logger, Param, ParseUUIDPipe, 
 import { type AdminCustomer, type AdminOrder, ORDER_STATUSES, type Page } from '@sofia/shared';
 import { count, desc, eq, ilike, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { AdminGuard, CurrentCustomer } from '../auth/guards.js';
-import type { Customer } from '../auth/session.service.js';
+import { AdminGuard, CurrentAdmin } from '../auth/guards.js';
+import type { Admin } from '../auth/staff.service.js';
 import { PAGE_SIZE, toPage, ZodPipe } from '../common/http.js';
 import type { Db } from '../db/database.js';
 import { customers, orders } from '../db/schema.js';
@@ -70,7 +70,7 @@ export class AdminController {
   @Post('customers/:id/adjust')
   @HttpCode(200)
   async adjust(
-    @CurrentCustomer() admin: Customer,
+    @CurrentAdmin() admin: Admin,
     @Param('id', ParseUUIDPipe) customerId: string,
     @Body(new ZodPipe(adjustSchema)) body: z.infer<typeof adjustSchema>,
   ): Promise<{ points: number }> {

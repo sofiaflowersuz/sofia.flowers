@@ -6,7 +6,7 @@ const { width: W, height: H } = WORLD;
 
 const BLOOMS = [
   { petal: '#e4578f', core: '#ffd98a' },
-  { petal: '#fff4ee', core: '#f2b6c9' },
+  { petal: '#ffffff', core: '#f0a32e' },
   { petal: '#c2275f', core: '#ffc7d9' },
 ];
 
@@ -84,7 +84,7 @@ function bird(ctx: Ctx, engine: Engine, flying: boolean, time: number): void {
   ctx.lineTo(25, 1);
   ctx.lineTo(15, 5);
   ctx.fill();
-  ctx.fillStyle = '#310d1c';
+  ctx.fillStyle = '#1c3a30';
   ctx.beginPath();
   ctx.arc(8, -4, 2.4, 0, Math.PI * 2);
   ctx.fill();
@@ -93,19 +93,19 @@ function bird(ctx: Ctx, engine: Engine, flying: boolean, time: number): void {
 
 export function draw(ctx: Ctx, engine: Engine, flying: boolean, time: number): void {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#5a1d3a');
-  sky.addColorStop(0.6, '#a2476c');
-  sky.addColorStop(1, '#f0a9b4');
+  sky.addColorStop(0, '#fdf1f4');
+  sky.addColorStop(0.6, '#fbdde6');
+  sky.addColorStop(1, '#f6c3d1');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = 'rgb(255 225 235 / 0.9)';
+  ctx.fillStyle = 'rgb(255 255 255 / 0.95)';
   ctx.beginPath();
   ctx.arc(W - 78, 92, 30, 0, Math.PI * 2);
   ctx.fill();
 
   // Hills and drifting petals move slower than the flowers, which gives the scene depth.
-  for (const [speed, base, color] of [[0.15, 92, '#8a3a5c'], [0.32, 58, '#6e2946']] as const) {
+  for (const [speed, base, color] of [[0.15, 92, '#cfe0d6'], [0.32, 58, '#a9c8b8']] as const) {
     ctx.fillStyle = color;
     const shift = (engine.distance * speed) % 180;
     for (let x = -shift - 90; x < W + 180; x += 180) {
@@ -114,7 +114,7 @@ export function draw(ctx: Ctx, engine: Engine, flying: boolean, time: number): v
       ctx.fill();
     }
   }
-  ctx.fillStyle = 'rgb(255 225 235 / 0.5)';
+  ctx.fillStyle = 'rgb(200 64 106 / 0.35)';
   for (let i = 0; i < 12; i++) {
     const x = W - ((engine.distance * 0.5 + time * 12 + i * 71) % (W + 20)) + 10;
     ctx.beginPath();

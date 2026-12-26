@@ -41,7 +41,7 @@ class Client {
       headers: { 'content-type': 'application/json', cookie: this.cookie, 'x-forwarded-for': this.ip },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    for (const line of response.headers.getSetCookie()) if (line.startsWith('sofia_session=')) this.cookie = line.split(';')[0]!;
+    for (const line of response.headers.getSetCookie()) if (/^sofia_(session|staff)=/.test(line)) this.cookie = line.split(';')[0]!;
     const text = await response.text();
     return { status: response.status, body: (text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : {}) as T };
   }
@@ -333,5 +333,58 @@ describe('AC-15: Google sign-in', () => {
     const response = await fetch(`${base}/auth/google/callback?code=abc&state=forged`, { redirect: 'manual' });
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe('http://localhost:5173/kabinet?kirish=xato');
+  });
+});
+
+describe('staff of the admin panel', () => {
+  const login = async (name: string, password: string) => {
+    const client = new Client();
+    return { client, status: (await client.send('POST', '/staff/login', { login: name, password })).status };
+  };
+
+  it('an owner adds an admin, who can work but cannot manage staff', async () => {
+    const boss = await admin();
+    const added = await boss.send<{ password: string }>('POST', '/admin/staff', { login: 'Malika', name: 'Malika' });
+    expect(added.status).toBe(201);
+    expect((await boss.send('POST', '/admin/staff', { login: 'malika', name: 'X' })).body).toEqual({ code: 'login_taken' });
+    expect((await login('malika', 'wrong')).status).toBe(401);
+    expect((await login('nobody', added.body.password)).status).toBe(401);
+
+    const { client, status } = await login('malika', added.body.password);
+    expect(status).toBe(204);
+    const info = (await client.send<SessionInfo>('GET', '/auth/session')).body;
+    expect(info).toMatchObject({ user: null, admin: { name: 'Malika', owner: false, staff: true } });
+    expect((await client.send('GET', '/admin/orders')).status).toBe(200);
+    expect((await client.send('GET', '/admin/staff')).body).toEqual({ code: 'owner_only' });
+    expect((await client.send('POST', '/admin/staff', { login: 'friend', name: 'F' })).status).toBe(403);
+
+    const list = (await boss.send<{ id: string; login: string }[]>('GET', '/admin/staff')).body;
+    expect(JSON.stringify(list)).not.toContain('assword');
+    const id = list.find((m) => m.login === 'malika')!.id;
+    const fresh = await boss.send<{ password: string }>('POST', `/admin/staff/${id}/password`);
+    expect((await client.send('GET', '/admin/orders')).status).toBe(401);
+    expect((await login('malika', added.body.password)).status).toBe(401);
+    const again = await login('malika', fresh.body.password);
+    expect(again.status).toBe(204);
+    expect((await boss.send('DELETE', `/admin/staff/${id}`)).status).toBe(204);
+    expect((await again.client.send('GET', '/admin/orders')).status).toBe(401);
+  });
+
+  it('guests and customers cannot reach staff routes, and signing out ends the session', async () => {
+    expect((await new Client().send('GET', '/admin/staff')).status).toBe(401);
+    expect((await (await customer()).send('POST', '/admin/staff', { login: 'evil', name: 'E' })).status).toBe(403);
+    const boss = await admin();
+    const { password } = (await boss.send<{ password: string }>('POST', '/admin/staff', { login: 'jasur', name: 'Jasur' })).body;
+    const { client } = await login('jasur', password);
+    expect((await client.send('POST', '/staff/logout')).status).toBe(204);
+    expect((await client.send('GET', '/admin/orders')).status).toBe(401);
+  });
+
+  it('slows down password guessing', async () => {
+    const client = new Client();
+    const codes = [];
+    for (let i = 0; i < 11; i++) codes.push((await client.send('POST', '/staff/login', { login: 'jasur', password: 'x' })).status);
+    expect(codes.slice(0, 10).every((c) => c === 401)).toBe(true);
+    expect(codes[10]).toBe(429);
   });
 });

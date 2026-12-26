@@ -190,3 +190,32 @@ test('desktop layout', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Har buyurtmadan 10% ball' })).toBeVisible();
   await shot(page, 'desktop-signin');
 });
+
+test('the owner adds an admin, who signs in with a password', async ({ page, browser }) => {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await signIn(page, 'boss@example.com');
+  await page.goto('/admin');
+  await page.getByRole('button', { name: 'Adminlar' }).click();
+  await page.getByLabel('Ismi').fill('Malika');
+  await page.getByLabel('Login').fill('malika');
+  await page.getByRole('button', { name: 'Admin qo‘shish' }).click();
+  const password = (await page.locator('.issued-password').textContent())!;
+  await shot(page, 'admin-staff');
+
+  const staff = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await staff.goto('/admin');
+  await staff.getByLabel('Login').fill('malika');
+  await staff.getByLabel('Parol').fill('xato-parol');
+  await staff.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await expect(staff.getByText('Login yoki parol noto‘g‘ri.')).toBeVisible();
+  await shot(staff, 'admin-signin');
+  await staff.getByLabel('Parol').fill(password);
+  await staff.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await expect(staff.getByRole('button', { name: 'Buyurtmalar' })).toBeVisible();
+  await expect(staff.getByRole('button', { name: 'Adminlar' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'O‘chirish: Malika' }).click();
+  await expect(page.getByRole('button', { name: 'O‘chirish: Malika' })).toHaveCount(0);
+  await staff.reload();
+  await expect(staff.getByLabel('Parol')).toBeVisible();
+});

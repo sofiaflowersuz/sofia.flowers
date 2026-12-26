@@ -4,8 +4,9 @@ import {
 import type { Request } from 'express';
 import { fail } from '../common/http.js';
 import { type Customer, SessionService } from './session.service.js';
+import { type Admin, StaffService } from './staff.service.js';
 
-type AuthedRequest = Request & { customer?: Customer };
+type AuthedRequest = Request & { customer?: Customer; admin?: Admin };
 
 @Injectable()
 export class CustomerGuard implements CanActivate {
@@ -22,19 +23,36 @@ export class CustomerGuard implements CanActivate {
 
 @Injectable()
 export class AdminGuard implements CanActivate {
-  constructor(@Inject(SessionService) private readonly sessions: SessionService) {}
+  constructor(
+    @Inject(SessionService) private readonly sessions: SessionService,
+    @Inject(StaffService) private readonly staff: StaffService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<AuthedRequest>();
     const customer = await this.sessions.current(req);
-    if (!customer) throw fail(HttpStatus.UNAUTHORIZED, 'sign_in_required');
-    if (!this.sessions.isAdmin(customer)) throw fail(HttpStatus.FORBIDDEN, 'admin_only');
-    req.customer = customer;
+    const admin = await this.staff.admin(req, customer);
+    if (!admin) throw customer ? fail(HttpStatus.FORBIDDEN, 'admin_only') : fail(HttpStatus.UNAUTHORIZED, 'sign_in_required');
+    req.admin = admin;
     return true;
   }
 }
 
-/** The signed in customer. Only valid behind one of the guards above. */
+/** Goes after AdminGuard, on the routes that manage other staff. */
+@Injectable()
+export class OwnerGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    if (!context.switchToHttp().getRequest<AuthedRequest>().admin?.owner) throw fail(HttpStatus.FORBIDDEN, 'owner_only');
+    return true;
+  }
+}
+
+/** The signed in customer. Only valid behind CustomerGuard. */
 export const CurrentCustomer = createParamDecorator(
   (_: unknown, context: ExecutionContext) => context.switchToHttp().getRequest<AuthedRequest>().customer!,
+);
+
+/** Who is using the admin panel. Only valid behind AdminGuard. */
+export const CurrentAdmin = createParamDecorator(
+  (_: unknown, context: ExecutionContext) => context.switchToHttp().getRequest<AuthedRequest>().admin!,
 );

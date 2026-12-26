@@ -5,6 +5,8 @@ import { AdminController } from './admin/admin.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import { GoogleService } from './auth/google.service.js';
 import { SessionService } from './auth/session.service.js';
+import { StaffController } from './auth/staff.controller.js';
+import { StaffService } from './auth/staff.service.js';
 import { CONFIG, type Config } from './config.js';
 import type { Db } from './db/database.js';
 import { DB } from './db/token.js';
@@ -22,12 +24,13 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 200 }])],
-      controllers: [AuthController, ProductsController, OrdersController, MeController, GameController, AdminController],
+      controllers: [AuthController, ProductsController, OrdersController, MeController, GameController, AdminController, StaffController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: DB, useValue: db },
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         SessionService,
+        StaffService,
         GoogleService,
         OrdersService,
         PointsService,

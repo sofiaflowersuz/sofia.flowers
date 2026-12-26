@@ -11,11 +11,12 @@
   ],
   "scripts": {
     "dev": "npm run build -w @sofia/shared && npm run build -w @sofia/api && node scripts/dev.mjs",
-    "build": "npm run build -w @sofia/shared && npm run build -w @sofia/api && npm run build -w @sofia/web",
+    "build": "npm run build -w @sofia/shared && npm run build -w @sofia/api && npm run bundle -w @sofia/api && npm run build -w @sofia/web",
     "typecheck": "npm run build -w @sofia/shared && npm run typecheck -w @sofia/api && npm run typecheck -w @sofia/web",
     "test": "npm run build -w @sofia/shared && vitest run",
     "e2e": "npm run build -w @sofia/shared && npm run build -w @sofia/api && playwright test",
     "db:generate": "npm run db:generate -w @sofia/api",
+    "admin:create": "npm run build -w @sofia/shared && npm run build -w @sofia/api && node apps/api/dist/auth/staff-cli.js",
     "db:migrate": "npm run build -w @sofia/shared && npm run db:migrate -w @sofia/api"
   },
   "devDependencies": {

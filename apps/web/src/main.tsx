@@ -1,6 +1,6 @@
-import '@fontsource/prata/cyrillic.css';
-import '@fontsource/prata/latin.css';
-import '@fontsource-variable/golos-text/index.css';
+import '@fontsource-variable/caveat/index.css';
+import '@fontsource-variable/onest/index.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/shop.css';

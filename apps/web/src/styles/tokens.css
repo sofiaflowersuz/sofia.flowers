@@ -1,32 +1,35 @@
 :root {
-  --paper: #310d1c;
-  --paper-raised: #4a1a2e;
-  --surface: #ffffff;
-  --surface-soft: #fbf3f0;
-  --line: #e9dfdb;
-  --control: #8f7a80;
-  --ink: #302729;
-  --body: #5a4d50;
-  --wine: #77354d;
-  --wine-deep: #59253a;
-  --blush: #ffe1eb;
-  --on-paper: #f6dfe6;
-  --gold: #fdebb3;
-  --gold-ink: #5a3a08;
+  --white: #ffffff;
+  --mist: #fdf7f8;
+  --blush: #fcebf0;
+  --blush-deep: #f8d9e2;
+  --line: #f0dfe4;
+  --control: #96818a;
+  --leaf: #1c3a30;
+  --leaf-soft: #2a5244;
+  --leaf-tint: #e4eee9;
+  --body: #55615c;
+  --rose: #c8406a;
+  --rose-deep: #a62e56;
+  --amber: #f0a32e;
+  --amber-soft: #fff1d8;
+  --amber-ink: #6b4304;
   --success: #1f6b45;
   --success-soft: #dff2e6;
   --error: #b3202f;
   --error-soft: #fdeaea;
+  --off: #6b6f6d;
 
-  --font-display: 'Prata', Georgia, serif;
-  --font-body: 'Golos Text Variable', system-ui, sans-serif;
+  --font-display: 'Source Serif 4 Variable', Georgia, serif;
+  --font-body: 'Onest Variable', system-ui, sans-serif;
+  --font-script: 'Caveat Variable', cursive;
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-md: 1rem;
   --text-lg: 1.1875rem;
-  --text-xl: 1.4375rem;
-  --text-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.625rem);
-  --text-3xl: clamp(2.125rem, 1.5rem + 3vw, 3.25rem);
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --text-hero: clamp(2.5rem, 1.55rem + 4.1vw, 4.5rem);
 
   --s1: 4px;
   --s2: 8px;
@@ -35,11 +38,15 @@
   --s5: 24px;
   --s6: 32px;
   --s7: 48px;
+  --s8: 80px;
 
-  --radius-s: 12px;
-  --radius-m: 20px;
+  --radius-s: 10px;
+  --radius-m: 18px;
   --radius-full: 999px;
-  --shadow: 0 10px 30px rgb(20 2 10 / 0.28);
-  --quick: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  --tabbar: 68px;
+  --shadow: 0 1px 2px rgb(88 32 52 / 0.05), 0 8px 24px rgb(88 32 52 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(88 32 52 / 0.06), 0 18px 40px rgb(88 32 52 / 0.14);
+  --quick: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --slow: 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --tabbar: 66px;
+  --header: 72px;
 }

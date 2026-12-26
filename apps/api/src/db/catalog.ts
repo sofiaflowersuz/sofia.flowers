@@ -30,6 +30,6 @@ export const catalog: NewProduct[] = list.map((item, position) => ({
   onHome: true,
   available: true,
   ...item,
-  images: [`/products/${item.id}.webp`],
+  images: [`/bouquets/${item.id}.webp`],
   position,
 }));

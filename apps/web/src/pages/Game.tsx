@@ -43,7 +43,7 @@ export default function GamePage() {
       go('ready');
       canvas.current?.focus({ preventScroll: true });
       // On a phone this lifts the whole field above the bottom menu.
-      stage.current?.scrollIntoView({ block: 'start' });
+      stage.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     },
   });
   const save = useMutation({

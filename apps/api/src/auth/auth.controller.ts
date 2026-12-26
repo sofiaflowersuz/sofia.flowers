@@ -8,6 +8,7 @@ import { fail, ZodPipe } from '../common/http.js';
 import { CONFIG, type Config } from '../config.js';
 import { GoogleService } from './google.service.js';
 import { SessionService } from './session.service.js';
+import { StaffService } from './staff.service.js';
 
 const FLOW_COOKIE = 'sofia_oauth';
 const RETURN_PATHS = ['/kabinet', '/savat', '/bepul', '/admin'] as const;
@@ -28,6 +29,7 @@ function sameText(a: string, b: string): boolean {
 export class AuthController {
   constructor(
     @Inject(SessionService) private readonly sessions: SessionService,
+    @Inject(StaffService) private readonly staff: StaffService,
     @Inject(GoogleService) private readonly google: GoogleService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -35,7 +37,9 @@ export class AuthController {
   @Get('session')
   async session(@Req() req: Request): Promise<SessionInfo> {
     const customer = await this.sessions.current(req);
+    const admin = await this.staff.admin(req, customer);
     return {
+      admin: admin && { name: admin.name, owner: admin.owner, staff: admin.staff },
       user: customer && this.sessions.toUser(customer),
       googleEnabled: this.google.enabled,
       devLogin: this.config.devLogin,

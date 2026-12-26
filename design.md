@@ -1,25 +1,28 @@
 ---
 name: sofia-flowers-design-system
-source: url:https://gullar-landing.vercel.app/
-character: "Kechki gul do'koni vitrinasi: to'q vino fon, oq kartalar, gullarning o'z rangi eng yorqin narsa."
+source: "image:design/full.png, image:design/cart.jpg"
+character: "Yorug' gul do'koni: pushti devorga tushgan deraza nuri, to'q barg rangidagi serif sarlavhalar, atirgul rangli tugmalar."
 tokens: "apps/web/src/styles/tokens.css"
-contrast: "matn 8.0:1 oq kartada, 13.8:1 vino fonda, tugma 8.8:1, maydon chegarasi 4.0:1"
 ---
 
 ## Build mandate
 Har sahifa to'liq mahsulot sahifasi: sarlavha, aniq matn, bo'sh, yuklanish va xato holatlari bilan.
 
 ## Character & direction
-Fon to'q vino, mazmun oq kartalarda. Logotipga mos Prata sarlavhalar, qolgan matn Golos Text. Oltin rang faqat ballar uchun, shuning uchun mijoz ballni darhol taniydi.
+Fon oq va och pushti (`--blush`). Matn to'q yashil (`--leaf`), asosiy amal atirgul rangida (`--rose`). Sarlavhalar Source Serif 4, matn Onest, qo'lyozma bezak Caveat (faqat bosh sahifada). Sariq rang (`--amber`) faqat ballar uchun.
 
 ## Composition patterns
-Telefonda pastki menyu va markazda Bepul tugmasi. 860px dan keng ekranda menyu tepaga chiqadi. Savatda formalar chapda, summa o'ngda qotib turadi.
+- Bosh sahifa: katta gulli kirish, gul turlari, pushti fonda katalog (keng ekranda sarlavha va filtr chapda qotib turadi), lenta rasmi va yashil ekspress bloki, to'rtta qulaylik.
+- Ichki sahifa sarlavhasi markazda, tagida yurakchali chiziq.
+- Telefonda pastki menyu, 860px dan keng ekranda menyu tepada.
+- Savatda bo'limlar raqamlangan, summa pushti kartada o'ngda qotib turadi.
 
 ## Component & usage rules
-- Vino rangli tugma asosiy amal uchun, chegarali oq tugma ikkinchi darajali amal uchun.
-- Tanlangan holat pushti fon va vino chegara bilan ko'rsatiladi.
-- Rasm nisbati 4:5. Ikonkalar lucide, emoji ishlatilmaydi.
-- Bitta mavzu bor: alohida qorong'i rejim yo'q, brendning o'zi to'q.
+- Mahsulot kartasi: oq karta, 1:1 rasm, yurakcha, nom, qalin narx, ball, butun enli tugma. Namunadagi yulduzcha va sharhlar yo'q, chunki haqiqiy sharhlar yo'q: o'rnida ball turadi.
+- Tugmalar dumaloq (`--radius-full`), faqat kartadagi tugma `--radius-s`.
+- Tanlangan holat pushti fon va atirgul rangli chegara bilan, filtrda to'q yashil fon bilan ko'rsatiladi.
+- Mahsulot rasmlari `apps/web/public/bouquets/`: 840x840 WebP, fonsiz, gul 44px chekka bilan markazda. Kadrdan chiqib ketgan gul uchun kvadrat yaqin plan. Asl suratlar `public/products/` da.
+- Ikonkalar lucide, emoji ishlatilmaydi. Alohida qorong'i rejim yo'q.
 
 ## Responsive & accessibility direction
-360px dan boshlab gorizontal scroll bo'lmaydi. Bosiladigan joylar kamida 44px. Xatolar maydon yonida matn bilan yoziladi.
+360px dan boshlab gorizontal scroll bo'lmaydi. Bosiladigan joylar kamida 44px. Matn kontrasti kamida 4.5:1: pushti fonda `--rose` emas, `--rose-deep` ishlatiladi. Xatolar maydon yonida matn bilan yoziladi.

@@ -16,6 +16,7 @@ export class ProductsController {
     const rows = await this.db.select().from(products).where(eq(products.available, true)).orderBy(asc(products.position));
     return rows.map((row) => ({
       id: row.id,
+      category: row.category,
       nameUz: row.nameUz,
       nameRu: row.nameRu,
       price: row.price,

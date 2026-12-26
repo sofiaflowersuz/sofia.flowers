@@ -14,6 +14,7 @@ Toshkentdagi gul do'koni uchun veb do'kon. Talablar: `docs/docs.md`. Qarorlar va
 - `npm run dev`: API (3001) va sayt (5173)
 - `npm run typecheck` · `npm test` · `npm run e2e` (Chrome kerak)
 - `npm run db:generate -- --name <nom>`: sxema o'zgargandan keyin migratsiya
+- `npm run admin:create -- <login> "Ism"`: bosh admin yaratadi yoki parolini yangilaydi (parol `.data/` dagi faylga yoziladi)
 - `npm run db:migrate`: haqiqiy bazaga migratsiya va katalogni qo'llash
 
 ## Qoidalar
@@ -22,6 +23,8 @@ Toshkentdagi gul do'koni uchun veb do'kon. Talablar: `docs/docs.md`. Qarorlar va
 - Narx, ball va jami summani server hisoblaydi. Mijoz yuborgan qiymatga ishonilmaydi.
 - Nest'da bog'liqliklar aniq token bilan ulanadi: `@Inject(Token)`. Dekorator metadata yoqilmagan.
 - API'ni `tsx` bilan ishga tushirmang: u Nest yadrosini ikki marta yuklaydi. Kompilyatsiya qilib, Node bilan ishga tushiring.
+- Admin huquqi faqat `StaffService.admin` da aniqlanadi. Admin paroli tanlanmaydi, server yaratadi.
+- Vercel'ga API bitta faylga yig'ib joylanadi (`apps/api/bundle.mjs`), chunki u yerda `require()` ES modulni yuklay olmaydi.
 - Kiruvchi ma'lumot zod sxemasi (`ZodPipe`) bilan tekshiriladi. Xatolar `{ code }` ko'rinishida, tarjimasi `texts.ts` dagi `errors` da.
 - Har bir matn o'zbekcha va ruscha bo'ladi.
 

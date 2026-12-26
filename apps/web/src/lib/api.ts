@@ -1,5 +1,6 @@
 import type {
   AdminCustomer, AdminOrder, CreateOrderInput, Order, OrderStatus, Page, PointsEntry, Product, SessionInfo, SessionUser,
+  StaffMember,
 } from '@sofia/shared';
 import { QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
@@ -34,6 +35,11 @@ export const api = {
   startGame: () => request<{ id: string }>('POST', '/game/start'),
   finishGame: (id: string, obstacles: number) => request<{ awarded: number }>('POST', `/game/${id}/finish`, { obstacles }),
   setStatus: (id: string, status: OrderStatus) => request<AdminOrder>('PATCH', `/admin/orders/${id}/status`, { status }),
+  staffLogin: (login: string, password: string) => request<null>('POST', '/staff/login', { login, password }),
+  staffLogout: () => request<null>('POST', '/staff/logout'),
+  addStaff: (login: string, name: string) => request<{ password: string }>('POST', '/admin/staff', { login, name }),
+  resetStaff: (id: string) => request<{ password: string }>('POST', `/admin/staff/${id}/password`),
+  removeStaff: (id: string) => request<null>('DELETE', `/admin/staff/${id}`),
   adjustPoints: (id: string, amount: number, note: string) =>
     request<{ points: number }>('POST', `/admin/customers/${id}/adjust`, { amount, note }),
 };
@@ -72,3 +78,5 @@ export const useAdminOrders = (status: OrderStatus | '') =>
   usePages<AdminOrder>(['admin', 'orders', status], `/admin/orders${status && `?status=${status}`}`, 30_000);
 export const useAdminCustomers = (q: string) =>
   usePages<AdminCustomer>(['admin', 'customers', q], `/admin/customers?q=${encodeURIComponent(q)}`);
+export const useStaff = () =>
+  useQuery({ queryKey: ['admin', 'staff'], queryFn: () => request<StaffMember[]>('GET', '/admin/staff') });

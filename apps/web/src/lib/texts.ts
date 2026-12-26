@@ -6,6 +6,18 @@ const uz = {
     notFound: 'Bunday sahifa yo‘q', notFoundText: 'Havola eskirgan yoki noto‘g‘ri yozilgan bo‘lishi mumkin.',
     otherLanguage: 'Русский', city: 'Toshkent', newTab: 'yangi oynada ochiladi',
   },
+  home: {
+    eyebrow: 'Toshkent bo‘ylab yetkazamiz', title: 'So‘zdan ko‘ra gul yaxshiroq aytadi', lead: 'Buketlar, savatlar va atirgullar. Siz tanlang, qolganini o‘zimiz yetkazamiz.',
+    choose: 'Gul tanlash', note: 'Yorqin kunlar uchun gullar', tag: 'Yaxshi kunlar guldan boshlanadi',
+    fast: 'Ekspress 30–40 daqiqada', freeCourier: '600 000 dan yuqori bepul kuryer', bonus: 'Har xariddan 10% ball',
+    kindsEyebrow: 'Turlari bo‘yicha', kinds: 'Har bir lahza uchun gul', today: 'Bugungi vitrina',
+    story: 'Har bir lentada mehr bor', expressTitle: 'Tezkor yetkazish', expressText: 'Muhim lahza kutib turmaydi. Ekspress kuryer 30–40 daqiqada yetib boradi.', order: 'Buyurtma berish',
+    cardTitle: 'Bepul tabriknoma', cardText: 'Matnini o‘zingiz yozasiz', surpriseTitle: 'Syurpriz yetkazish', surpriseText: 'Oldindan aytib qo‘ymaymiz',
+    cashTitle: 'Olganda to‘laysiz', cashText: 'Naqd yoki ball bilan', callTitle: 'Aloqadamiz',
+    basket: 'Savatlar', box: 'Qutilar', bouquet: 'Buketlar', roses: 'Atirgullar', play: 'Ball yutish',
+    favourite: 'Sevimlilarga qo‘shish', favourites: 'Sevimlilar', clear: 'Filtrni olib tashlash',
+    contact: 'Aloqa', shop: 'Do‘kon', social: 'Ijtimoiy tarmoqlar',
+  },
   catalog: {
     title: 'Bugungi gullar', lead: '600 000 so‘mdan yuqori buyurtmani shahar bo‘ylab bepul yetkazamiz',
     filter: 'Narx bo‘yicha saralash', all: 'Barchasi', high: '1 000 000 dan yuqori', add: 'Savatga', added: 'Savatga qo‘shildi',
@@ -65,6 +77,11 @@ const uz = {
     guest: 'Ball olish uchun avval kabinetga kiring. Kirmasdan ham o‘ynash mumkin, lekin natija saqlanmaydi.', field: 'O‘yin maydoni',
   },
   admin: {
+    staffLink: 'Xodimlar uchun', signInTitle: 'Do‘kon xodimlari uchun kirish', login: 'Login', password: 'Parol', enter: 'Kirish', exit: 'Paneldan chiqish',
+    staff: 'Adminlar', staffText: 'Bu odamlar buyurtma va mijozlarni ko‘radi. Admin qo‘shish va o‘chirish faqat bosh adminda.', owner: 'Bosh admin', newStaff: 'Yangi admin',
+    staffName: 'Ismi', loginHint: 'Kamida 3 ta belgi: kichik lotin harflari va raqamlar. Masalan: malika', add: 'Admin qo‘shish', reset: 'Yangi parol', removeStaff: 'O‘chirish',
+    passwordOnce: 'Bu parol faqat bir marta ko‘rinadi. Nusxalab, faqat shu odamga bering.', resetConfirm: 'Yangi parol berilsinmi? Eski parol va ochiq kirishlar bekor bo‘ladi.',
+    removeConfirm: 'Bu admin o‘chirilsinmi? U panelga boshqa kira olmaydi.',
     title: 'Boshqaruv', orders: 'Buyurtmalar', customers: 'Mijozlar', all: 'Hammasi', noOrders: 'Bu holatda buyurtma yo‘q',
     denied: 'Bu sahifa faqat do‘kon xodimlari uchun', next: 'Keyingi holat', customer: 'Mijoz', recipient: 'Qabul qiluvchi',
     surprise: 'Syurpriz, oldindan aytilmasin', card: 'Tabriknoma', map: 'Xaritada ochish', guest: 'ro‘yxatdan o‘tmagan',
@@ -79,6 +96,7 @@ const uz = {
     not_enough_points: 'Balansda ball yetarli emas.', sign_in_required: 'Kabinetga qayta kiring.', invalid_input: 'Kiritilgan ma’lumotni tekshiring.',
     wrong_status: 'Holat allaqachon o‘zgargan. Ro‘yxat yangilandi.', game_already_saved: 'Bu o‘yin allaqachon saqlangan.',
     game_too_fast: 'O‘yin natijasi tasdiqlanmadi.',
+    wrong_login: 'Login yoki parol noto‘g‘ri.', login_taken: 'Bu login band. Boshqasini tanlang.', owner_only: 'Buni faqat bosh admin qila oladi.',
   },
 };
 
@@ -91,6 +109,18 @@ const ru: Texts = {
     skip: 'К основному содержанию', toCatalog: 'Посмотреть цветы', hours: 'Ежедневно 10:00 – 00:00', address: 'Адрес магазина',
     notFound: 'Такой страницы нет', notFoundText: 'Возможно, ссылка устарела или написана с ошибкой.',
     otherLanguage: 'O‘zbekcha', city: 'Ташкент', newTab: 'откроется в новой вкладке',
+  },
+  home: {
+    eyebrow: 'Доставляем по всему Ташкенту', title: 'Цветы скажут лучше слов', lead: 'Букеты, корзины и розы. Вы выбираете, а доставку возьмём на себя.',
+    choose: 'Выбрать цветы', note: 'Цветы для ярких дней', tag: 'Хороший день начинается с цветов',
+    fast: 'Экспресс за 30–40 минут', freeCourier: 'Бесплатный курьер дороже 600 000', bonus: '10% баллами с покупки',
+    kindsEyebrow: 'По видам', kinds: 'Цветы для каждого момента', today: 'Витрина сегодня',
+    story: 'В каждой ленте есть тепло', expressTitle: 'Срочная доставка', expressText: 'Важный момент не ждёт. Экспресс-курьер приедет за 30–40 минут.', order: 'Сделать заказ',
+    cardTitle: 'Бесплатная открытка', cardText: 'Текст пишете вы', surpriseTitle: 'Доставка сюрпризом', surpriseText: 'Не предупредим заранее',
+    cashTitle: 'Оплата при получении', cashText: 'Наличными или баллами', callTitle: 'Мы на связи',
+    basket: 'Корзины', box: 'Коробки', bouquet: 'Букеты', roses: 'Розы', play: 'Выиграть баллы',
+    favourite: 'Добавить в избранное', favourites: 'Избранное', clear: 'Убрать фильтр',
+    contact: 'Контакты', shop: 'Магазин', social: 'Соцсети',
   },
   catalog: {
     title: 'Цветы сегодня', lead: 'Заказы дороже 600 000 сум доставляем по городу бесплатно',
@@ -151,6 +181,11 @@ const ru: Texts = {
     guest: 'Чтобы получать баллы, сначала войдите в кабинет. Играть можно и без входа, но результат не сохранится.', field: 'Игровое поле',
   },
   admin: {
+    staffLink: 'Для сотрудников', signInTitle: 'Вход для сотрудников магазина', login: 'Логин', password: 'Пароль', enter: 'Войти', exit: 'Выйти из панели',
+    staff: 'Администраторы', staffText: 'Эти люди видят заказы и клиентов. Добавлять и удалять может только главный администратор.', owner: 'Главный', newStaff: 'Новый администратор',
+    staffName: 'Имя', loginHint: 'От 3 символов: строчные латинские буквы и цифры. Например: malika', add: 'Добавить', reset: 'Новый пароль', removeStaff: 'Удалить',
+    passwordOnce: 'Пароль показывается один раз. Скопируйте и передайте только этому человеку.', resetConfirm: 'Выдать новый пароль? Старый пароль и открытые входы перестанут работать.',
+    removeConfirm: 'Удалить администратора? Он больше не сможет войти в панель.',
     title: 'Управление', orders: 'Заказы', customers: 'Клиенты', all: 'Все', noOrders: 'Заказов с таким статусом нет',
     denied: 'Эта страница только для сотрудников магазина', next: 'Следующий статус', customer: 'Клиент', recipient: 'Получатель',
     surprise: 'Сюрприз, не предупреждать', card: 'Открытка', map: 'Открыть на карте', guest: 'без регистрации',
@@ -165,6 +200,7 @@ const ru: Texts = {
     not_enough_points: 'На балансе недостаточно баллов.', sign_in_required: 'Войдите в кабинет ещё раз.', invalid_input: 'Проверьте введённые данные.',
     wrong_status: 'Статус уже изменился. Список обновлён.', game_already_saved: 'Эта игра уже сохранена.',
     game_too_fast: 'Результат игры не подтверждён.',
+    wrong_login: 'Неверный логин или пароль.', login_taken: 'Этот логин занят. Выберите другой.', owner_only: 'Это может сделать только главный администратор.',
   },
 };
 

@@ -8,6 +8,7 @@
     "dev": "node --watch dist/main.js",
     "start": "node dist/main.js",
     "build": "tsc -p tsconfig.build.json",
+    "bundle": "node bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npm run build && node dist/db/migrate-cli.js"
@@ -29,6 +30,7 @@
     "@nestjs/testing": "^12.7.6",
     "@types/express": "^5.0.6",
     "@types/pg": "^8.23.1",
-    "drizzle-kit": "^0.31.11"
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.25.12"
   }
 }

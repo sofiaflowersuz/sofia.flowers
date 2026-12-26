@@ -18,7 +18,7 @@ export function Layout() {
   const { pathname } = useLocation();
   const count = countItems(useCart());
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
   return (
@@ -31,22 +31,23 @@ export function Layout() {
           </Link>
           <nav className="tabs" aria-label={t.nav.label}>
             {tabs.map(({ to, key, Icon }) => (
-              <NavLink key={to} to={to} end={to === '/'} className={key === 'free' ? 'tab tab-free' : 'tab'}>
+              <NavLink key={to} to={to} end={to === '/'} className={`tab tab-${key}`}>
                 <span className="tab-icon">
                   <Icon aria-hidden="true" />
-                  {key === 'cart' && count > 0 && <span className="tab-count" aria-hidden="true">{count}</span>}
+                  {key === 'cart' && count > 0 && <span className="count" aria-hidden="true">{count}</span>}
                 </span>
                 <span>{t.nav[key]}</span>
               </NavLink>
             ))}
           </nav>
           <div className="top-actions">
-            <button type="button" className="lang" onClick={toggleLang} aria-label={t.common.otherLanguage}>
+            <button type="button" className="round lang" onClick={toggleLang} aria-label={t.common.otherLanguage}>
               {lang === 'uz' ? 'RU' : 'UZ'}
             </button>
-            <Link to="/savat" className="bag" aria-label={`${t.nav.cart}: ${count}`}>
+            <Link to="/kabinet" className="round top-account" aria-label={t.nav.account}><CircleUserRound aria-hidden="true" /></Link>
+            <Link to="/savat" className="round" aria-label={`${t.nav.cart}: ${count}`}>
               <ShoppingBag aria-hidden="true" />
-              <span key={count} className="bag-count">{count}</span>
+              {count > 0 && <span key={count} className="count">{count}</span>}
             </Link>
           </div>
         </div>
@@ -56,13 +57,25 @@ export function Layout() {
       </main>
       <footer className="foot">
         <div className="wrap foot-row">
-          <p>{t.common.hours}</p>
-          <a href={`tel:${SHOP.phone}`}><Phone aria-hidden="true" />{SHOP.phoneText}</a>
-          <a href={SHOP.map} target="_blank" rel="noreferrer">
-            <MapPin aria-hidden="true" />{t.common.address}<span className="sr-only"> ({t.common.newTab})</span>
-          </a>
-          <a href={SHOP.instagram} target="_blank" rel="noreferrer">Instagram</a>
-          <a href={SHOP.telegram} target="_blank" rel="noreferrer">Telegram</a>
+          <img className="foot-logo" src="/logo.svg" alt="" width="150" height="61" />
+          <div>
+            <h2>{t.home.contact}</h2>
+            <a href={`tel:${SHOP.phone}`}><Phone aria-hidden="true" />{SHOP.phoneText}</a>
+            <p>{t.common.hours}</p>
+          </div>
+          <div>
+            <h2>{t.home.shop}</h2>
+            <a href={SHOP.map} target="_blank" rel="noreferrer">
+              <MapPin aria-hidden="true" />{t.common.address}<span className="sr-only"> ({t.common.newTab})</span>
+            </a>
+            <p>{t.common.city}</p>
+            <Link to="/admin">{t.admin.staffLink}</Link>
+          </div>
+          <div>
+            <h2>{t.home.social}</h2>
+            <a href={SHOP.instagram} target="_blank" rel="noreferrer">Instagram</a>
+            <a href={SHOP.telegram} target="_blank" rel="noreferrer">Telegram</a>
+          </div>
         </div>
       </footer>
     </>

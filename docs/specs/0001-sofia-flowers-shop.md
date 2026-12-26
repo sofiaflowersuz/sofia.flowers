@@ -55,6 +55,8 @@ Qabul mezonlari AC-1 … AC-17 [docs/docs.md](../docs.md) 14-bo'limida.
 | /game/stats · /game/start · /game/:id/finish | GET/POST | mijoz |
 | /admin/orders · /admin/orders/:id/status | GET/PATCH | admin |
 | /admin/customers · /admin/customers/:id/adjust | GET/POST | admin |
+| /staff/login · /staff/logout | POST | public |
+| /admin/staff · /admin/staff/:id · /admin/staff/:id/password | GET/POST/DELETE | bosh admin |
 
 **Value sourcing**:
 
@@ -64,7 +66,7 @@ Qabul mezonlari AC-1 … AC-17 [docs/docs.md](../docs.md) 14-bo'limida.
 | Jami, yetkazish haqi | server hisoblaydi; mijoz ko'rgan summa boshqacha bo'lsa 409 |
 | Bugungi sana | Asia/Tashkent (UTC+5) |
 | O'yin balli | server: sessiya boshlangan vaqt va to'siqlar soni |
-| Admin huquqi | `ADMIN_EMAILS` va Google tasdiqlagan email |
+| Admin huquqi | `staff` jadvali: login va server yaratgan parol (scrypt), alohida sessiya. Bosh admin (`owner`) boshqa adminlarni qo'shadi va o'chiradi. Qo'shimcha: `ADMIN_EMAILS` dagi Google email ham bosh admin |
 
 **Key invariants**:
 - `points_balance` hech qachon manfiy emas, `game_points_total` 25 000 dan oshmaydi (bazada CHECK).
