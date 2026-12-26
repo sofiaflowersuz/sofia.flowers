@@ -1,5 +1,4 @@
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { sql } from 'drizzle-orm';
 import { fileURLToPath } from 'node:url';
 import { catalog } from './catalog.js';
 import * as schema from './schema.js';
@@ -53,21 +52,7 @@ export async function connect(databaseUrl: string | undefined, dataDir?: string)
   };
 }
 
+/** Adds flowers that are missing. Existing ones are left alone: names and prices belong to the admin panel. */
 async function syncCatalog(db: Db): Promise<void> {
-  const { products } = schema;
-  await db.insert(products).values(catalog).onConflictDoUpdate({
-    target: products.id,
-    set: {
-      nameUz: sql`excluded.name_uz`,
-      nameRu: sql`excluded.name_ru`,
-      category: sql`excluded.category`,
-      price: sql`excluded.price`,
-      oldPrice: sql`excluded.old_price`,
-      images: sql`excluded.images`,
-      available: sql`excluded.available`,
-      onSale: sql`excluded.on_sale`,
-      onHome: sql`excluded.on_home`,
-      position: sql`excluded.position`,
-    },
-  });
+  await db.insert(schema.products).values(catalog).onConflictDoNothing({ target: schema.products.id });
 }

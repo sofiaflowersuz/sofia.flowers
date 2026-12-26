@@ -19,7 +19,7 @@ Lokal ma'lumotlar `.data/pglite` papkasida saqlanadi.
 
 ## Mahsulot va narxlar
 
-`apps/api/src/db/catalog.ts` faylini o'zgartiring. Rasm: `apps/web/public/bouquets/<id>.webp`. Keyin saytni joylang va `npm run db:migrate` ni ishga tushiring.
+Boshqaruv panelidagi **Gullar** bo'limida qo'shiladi va o'zgartiriladi. `apps/api/src/db/catalog.ts` faqat yangi, bo'sh bazaning boshlang'ich ro'yxati.
 
 ## Vercel'ga joylash
 

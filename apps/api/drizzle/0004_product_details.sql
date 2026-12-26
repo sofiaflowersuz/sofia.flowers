@@ -1,0 +1,2 @@
+ALTER TABLE "products" ADD COLUMN "description_ru" text;--> statement-breakpoint
+ALTER TABLE "products" ADD CONSTRAINT "products_points_percent_range" CHECK ("products"."points_percent" between 0 and 100);

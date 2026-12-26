@@ -11,7 +11,7 @@ import { SessionService } from './session.service.js';
 import { StaffService } from './staff.service.js';
 
 const FLOW_COOKIE = 'sofia_oauth';
-const RETURN_PATHS = ['/kabinet', '/savat', '/bepul', '/admin'] as const;
+const RETURN_PATHS = ['/kabinet', '/savat', '/bonuslar', '/admin'] as const;
 
 const refSchema = z.string().regex(/^[0-9a-f]{10}$/).optional().catch(undefined);
 const startSchema = z.object({ ref: refSchema, returnTo: z.enum(RETURN_PATHS).catch('/kabinet') });

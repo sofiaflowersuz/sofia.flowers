@@ -43,7 +43,7 @@ export function CartPage() {
       {removed && <p className="banner" role="status">{t.cart.removed}</p>}
       {Object.keys(cart).length === 0 ? (
         <Notice title={t.cart.empty} text={t.cart.emptyText} icon={<ShoppingBag />}>
-          <Link className="button" to="/">{t.common.toCatalog}</Link>
+          <Link className="button" to="/gullar">{t.common.toCatalog}</Link>
         </Notice>
       ) : products.isPending ? (
         <Skeleton count={3} className="row" />

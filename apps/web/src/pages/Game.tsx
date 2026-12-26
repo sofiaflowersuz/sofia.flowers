@@ -1,7 +1,6 @@
-import { GAME_PASS_OBSTACLES, GAME_POINTS_CAP, levelFor, WORLD } from '@sofia/shared';
+import { GAME_PASS_OBSTACLES, levelFor, WORLD } from '@sofia/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { draw } from '../game/draw';
 import { Engine } from '../game/engine';
 import { api, queryClient, useGameStats, useSession } from '../lib/api';
@@ -12,7 +11,7 @@ type Phase = 'idle' | 'ready' | 'flying' | 'over' | 'saved';
 const STEP = 1 / 120;
 const localBest = createStore<number>('sofia.best', 0, (saved) => (Number.isInteger(saved) ? (saved as number) : 0));
 
-export default function GamePage() {
+export function Game() {
   const { t, points, error } = useI18n();
   const user = useSession().data?.user ?? null;
   const stats = useGameStats(user !== null);
@@ -127,12 +126,11 @@ export default function GamePage() {
   );
 
   return (
-    <div className="wrap page game-page">
+    <section id="oyin" className="game-section">
       <div className="page-head">
-        <h1>{t.game.title}</h1>
+        <h2>{t.game.title}</h2>
         <p>{t.game.lead}</p>
-        {user && <p className="game-earned">{t.game.earned}: <strong>{points(user.gamePoints)}</strong> / {points(GAME_POINTS_CAP)}</p>}
-        {!user && <p className="game-guest">{t.game.guest} <Link to="/kabinet">{t.cart.signIn}</Link></p>}
+        {!user && <p className="field-hint">{t.game.guest}</p>}
       </div>
       <div ref={stage} className="game">
         <div className="game-hud">
@@ -148,7 +146,7 @@ export default function GamePage() {
               {phase === 'idle' && <>{playButton(t.game.start)}<p>{t.game.keys}</p></>}
               {phase === 'over' && (
                 <>
-                  <h2>{t.game.over}</h2>
+                  <h3>{t.game.over}</h3>
                   <p className="game-score">{passed}</p>
                   {passed < GAME_PASS_OBSTACLES && <p>{t.game.lost}</p>}
                   {user && gameId.current ? (
@@ -161,7 +159,7 @@ export default function GamePage() {
               )}
               {phase === 'saved' && (
                 <div role="status">
-                  <h2>{awarded > 0 ? `+${points(awarded)}` : t.game.over}</h2>
+                  <h3>{awarded > 0 ? `+${points(awarded)}` : t.game.over}</h3>
                   <p>{awarded > 0 ? t.game.won : passed >= GAME_PASS_OBSTACLES ? t.game.capped : t.game.lost}</p>
                   {playButton(t.game.again)}
                 </div>
@@ -171,6 +169,6 @@ export default function GamePage() {
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

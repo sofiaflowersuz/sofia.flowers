@@ -11,6 +11,8 @@ export async function createApp(config: Config, db: Db, quiet = false): Promise<
   });
   app.setGlobalPrefix('api');
   app.disable('x-powered-by');
+  // Product photos arrive as plain bytes; the admin panel shrinks them to well under this.
+  app.useBodyParser('raw', { type: ['image/webp', 'image/jpeg', 'image/png'], limit: '1500kb' });
   // One proxy hop (Vercel, or Vite in development) sits in front, so req.ip is the visitor.
   app.set('trust proxy', 1);
   return app;

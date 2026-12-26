@@ -1,30 +1,34 @@
-import { Controller, Get, Header, Inject } from '@nestjs/common';
-import { pointsFor, type Product } from '@sofia/shared';
+import { Controller, Get, Header, HttpStatus, Inject, Param, ParseUUIDPipe, Res } from '@nestjs/common';
+import type { Product } from '@sofia/shared';
 import { asc, eq } from 'drizzle-orm';
+import type { Response } from 'express';
+import { fail } from '../common/http.js';
 import type { Db } from '../db/database.js';
-import { products } from '../db/schema.js';
+import { productImages, products } from '../db/schema.js';
 import { DB } from '../db/token.js';
+import { toProduct } from './product.mapper.js';
 
-@Controller('products')
+@Controller()
 export class ProductsController {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /** The whole catalogue is a few dozen rows at most, so it is sent in one piece. */
-  @Get()
-  @Header('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300')
+  @Get('products')
+  @Header('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=50')
   async list(): Promise<Product[]> {
-    const rows = await this.db.select().from(products).where(eq(products.available, true)).orderBy(asc(products.position));
-    return rows.map((row) => ({
-      id: row.id,
-      category: row.category,
-      nameUz: row.nameUz,
-      nameRu: row.nameRu,
-      price: row.price,
-      oldPrice: row.oldPrice,
-      points: pointsFor(row.price, row.pointsPercent),
-      image: row.images[0] ?? '',
-      onSale: row.onSale,
-      onHome: row.onHome,
-    }));
+    const rows = await this.db.select().from(products).where(eq(products.available, true)).orderBy(asc(products.position), asc(products.id));
+    return rows.map(toProduct);
+  }
+
+  @Get('images/:id')
+  async image(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response): Promise<void> {
+    const [image] = await this.db.select().from(productImages).where(eq(productImages.id, id));
+    if (!image) throw fail(HttpStatus.NOT_FOUND, 'not_found');
+    res.set({
+      'Content-Type': image.type,
+      'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(Buffer.from(image.bytes));
   }
 }

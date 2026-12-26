@@ -1,5 +1,5 @@
 import type {
-  AdminCustomer, AdminOrder, CreateOrderInput, Order, OrderStatus, Page, PointsEntry, Product, SessionInfo, SessionUser,
+  AdminCustomer, AdminOrder, AdminProduct, CreateOrderInput, Order, OrderStatus, Page, PointsEntry, Product, ProductInput, SessionInfo, SessionUser, SocialNetwork,
   StaffMember,
 } from '@sofia/shared';
 import { QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -11,12 +11,13 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const file = body instanceof Blob;
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined ? undefined : { 'content-type': file ? body.type : 'application/json' },
+      body: body === undefined ? undefined : file ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
     });
   } catch {
@@ -34,7 +35,11 @@ export const api = {
   saveProfile: (name: string, phone: string) => request<SessionUser>('PATCH', '/me', { name, phone }),
   startGame: () => request<{ id: string }>('POST', '/game/start'),
   finishGame: (id: string, obstacles: number) => request<{ awarded: number }>('POST', `/game/${id}/finish`, { obstacles }),
+  takeBonus: (network: SocialNetwork) => request<{ awarded: number }>('POST', `/bonuses/${network}`),
   setStatus: (id: string, status: OrderStatus) => request<AdminOrder>('PATCH', `/admin/orders/${id}/status`, { status }),
+  saveProduct: (id: string | null, input: ProductInput) =>
+    id ? request<AdminProduct>('PUT', `/admin/products/${encodeURIComponent(id)}`, input) : request<AdminProduct>('POST', '/admin/products', input),
+  uploadImage: (photo: Blob) => request<{ image: string }>('POST', '/admin/images', photo),
   staffLogin: (login: string, password: string) => request<null>('POST', '/staff/login', { login, password }),
   staffLogout: () => request<null>('POST', '/staff/logout'),
   addStaff: (login: string, name: string) => request<{ password: string }>('POST', '/admin/staff', { login, name }),
@@ -62,6 +67,9 @@ export const useSession = () =>
 export const useGameStats = (enabled: boolean) =>
   useQuery({ queryKey: ['mine', 'game'], enabled, queryFn: () => request<{ best: number }>('GET', '/game/stats') });
 
+export const useBonuses = (enabled: boolean) =>
+  useQuery({ queryKey: ['mine', 'bonuses'], enabled, queryFn: () => request<{ taken: SocialNetwork[] }>('GET', '/bonuses') });
+
 function usePages<T>(key: unknown[], path: string, refetchInterval?: number) {
   return useInfiniteQuery({
     queryKey: key,
@@ -78,5 +86,7 @@ export const useAdminOrders = (status: OrderStatus | '') =>
   usePages<AdminOrder>(['admin', 'orders', status], `/admin/orders${status && `?status=${status}`}`, 30_000);
 export const useAdminCustomers = (q: string) =>
   usePages<AdminCustomer>(['admin', 'customers', q], `/admin/customers?q=${encodeURIComponent(q)}`);
+export const useAdminProducts = () =>
+  useQuery({ queryKey: ['admin', 'products'], queryFn: () => request<AdminProduct[]>('GET', '/admin/products') });
 export const useStaff = () =>
   useQuery({ queryKey: ['admin', 'staff'], queryFn: () => request<StaffMember[]>('GET', '/admin/staff') });

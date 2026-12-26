@@ -12,7 +12,7 @@ Maqsadli foydalanuvchilar: asosan telefon orqali kiruvchi mijozlar (Instagram yo
 
 ## 2. Sahifalar va navigatsiya
 
-Pastki menyu (mobil): **Gullar**, **Aksiya**, **Bepul** (markaziy tugma), **Savat**, **Kabinet**. (**Premium** olib tashlandi.)
+Pastki menyu (mobil): **Gullar**, **Aksiya**, **Bonuslar** (avval "Bepul" edi), **Savat**, **Kabinet**. (**Premium** olib tashlandi.)
 
 Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot soni bilan).
 
@@ -20,7 +20,7 @@ Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot 
 |---|---|
 | Gullar (bosh sahifa) | "Bugungi gullar" katalogi, narx filtri |
 | Aksiya | Chegirmaga tushgan gullar ro'yxati |
-| Bepul | Ball olish uchun gullar parvozi o'yini (6.2) |
+| Bonuslar | Uchta bonus: gullar parvozi o'yini (7.3), Instagram va Telegram obunasi (har biri bir marta +1000 ball) |
 | Savat | Tanlangan mahsulotlar, yetkazib berish, buyurtmachi ma'lumoti, to'lov |
 | Kabinet | Google orqali kirish, ballar, buyurtmalar, taklif havolasi |
 
@@ -94,7 +94,7 @@ Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot 
 - Minimal ball chegarasi yo'q.
 - 1 ball = 1 so'm chegirma.
 
-### 7.3. "Bepul" o'yini (gullar parvozi)
+### 7.3. Bonuslar sahifasidagi o'yin (gullar parvozi)
 - Mijoz qush bilan o'yinni o'ynaydi: ekranni yoki probelni bosib qushni uchiradi, gul bezakli to'siqlar orasidan o'tadi.
 - Har 5 ta to'siqdan keyin tezlik oshadi. Bosqichlar ko'rsatiladi (1-bosqich va hokazo). O'yin natijasi (to'siqlar soni va rekord) ekranda ko'rinadi.
 - Yakunida **"Yakunlash va saqlash"** tugmasi bilan natija saqlanadi.

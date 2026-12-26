@@ -12,7 +12,8 @@ Har sahifa to'liq mahsulot sahifasi: sarlavha, aniq matn, bo'sh, yuklanish va xa
 Fon oq va och pushti (`--blush`). Matn to'q yashil (`--leaf`), asosiy amal atirgul rangida (`--rose`). Sarlavhalar Source Serif 4, matn Onest, qo'lyozma bezak Caveat (faqat bosh sahifada). Sariq rang (`--amber`) faqat ballar uchun.
 
 ## Composition patterns
-- Bosh sahifa: katta gulli kirish, gul turlari, pushti fonda katalog (keng ekranda sarlavha va filtr chapda qotib turadi), lenta rasmi va yashil ekspress bloki, to'rtta qulaylik.
+- Bosh sahifa (`/`): katta gulli kirish, gul turlari, lenta rasmi va yashil ekspress bloki, to'rtta qulaylik.
+- Gullar (`/gullar`): "Bugungi gullar" sarlavhasidan boshlanadi, pushti fonda katalog (keng ekranda sarlavha va filtr chapda qotib turadi).
 - Ichki sahifa sarlavhasi markazda, tagida yurakchali chiziq.
 - Telefonda pastki menyu, 860px dan keng ekranda menyu tepada.
 - Savatda bo'limlar raqamlangan, summa pushti kartada o'ngda qotib turadi.

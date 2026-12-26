@@ -1,10 +1,10 @@
 const uz = {
-  nav: { flowers: 'Gullar', sale: 'Aksiya', free: 'Bepul', cart: 'Savat', account: 'Kabinet', admin: 'Boshqaruv', label: 'Asosiy menyu' },
+  nav: { home: 'Bosh sahifa', flowers: 'Gullar', sale: 'Aksiya', bonus: 'Bonuslar', cart: 'Savat', account: 'Kabinet', admin: 'Boshqaruv', label: 'Asosiy menyu' },
   common: {
     currency: 'so‘m', retry: 'Qayta urinish', more: 'Yana ko‘rsatish', loading: 'Yuklanmoqda', optional: 'ixtiyoriy',
     skip: 'Asosiy qismga o‘tish', toCatalog: 'Gullarni ko‘rish', hours: 'Har kuni 10:00 – 00:00', address: 'Do‘kon manzili',
     notFound: 'Bunday sahifa yo‘q', notFoundText: 'Havola eskirgan yoki noto‘g‘ri yozilgan bo‘lishi mumkin.',
-    otherLanguage: 'Русский', city: 'Toshkent', newTab: 'yangi oynada ochiladi',
+    otherLanguage: 'Русский', city: 'Toshkent', newTab: 'yangi oynada ochiladi', privacy: 'Maxfiylik siyosati',
   },
   home: {
     eyebrow: 'Toshkent bo‘ylab yetkazamiz', title: 'So‘zdan ko‘ra gul yaxshiroq aytadi', lead: 'Buketlar, savatlar va atirgullar. Siz tanlang, qolganini o‘zimiz yetkazamiz.',
@@ -19,6 +19,7 @@ const uz = {
     contact: 'Aloqa', shop: 'Do‘kon', social: 'Ijtimoiy tarmoqlar',
   },
   catalog: {
+    details: 'Batafsil',
     title: 'Bugungi gullar', lead: '600 000 so‘mdan yuqori buyurtmani shahar bo‘ylab bepul yetkazamiz',
     filter: 'Narx bo‘yicha saralash', all: 'Barchasi', high: '1 000 000 dan yuqori', add: 'Savatga', added: 'Savatga qo‘shildi',
     empty: 'Bu narxda hozircha gul yo‘q', emptyText: 'Boshqa oraliqni tanlang yoki barcha gullarni ko‘ring.', showAll: 'Barcha gullar',
@@ -66,17 +67,30 @@ const uz = {
     orders: 'Buyurtmalarim', noOrders: 'Hali buyurtma yo‘q', history: 'Ballar tarixi', noHistory: 'Hali ball harakati yo‘q',
     profile: 'Ma’lumotlarim', save: 'Saqlash', saved: 'Saqlandi', logout: 'Chiqish',
   },
-  reasons: { order: 'Buyurtma', game: 'O‘yin', referral: 'Do‘st taklifi', spend: 'Buyurtmaga sarflandi', adjust: 'Do‘kon tuzatishi' },
+  reasons: { order: 'Buyurtma', game: 'O‘yin', referral: 'Do‘st taklifi', spend: 'Buyurtmaga sarflandi', adjust: 'Do‘kon tuzatishi', instagram: 'Instagram obunasi', telegram: 'Telegram obunasi' },
   status: { accepted: 'Qabul qilindi', preparing: 'Tayyorlanmoqda', on_the_way: 'Yo‘lda', delivered: 'Yetkazildi', taken: 'Olib ketildi' },
+  bonus: {
+    title: 'Bonuslar', lead: 'Ball yig‘ishning uchta yo‘li. 1 ball = 1 so‘m, buyurtmaga sarflaysiz.', guest: 'Ball olish uchun avval kabinetga kiring.',
+    game: 'O‘yin o‘ynang', gameText: 'Bitta parvozda 4 ta to‘siqdan o‘ting. Har safar beriladi, jami 25 000 ballgacha.', play: 'O‘ynash',
+    instagram: 'Instagram’da obuna bo‘ling', telegram: 'Telegram’da obuna bo‘ling', socialText: 'Sahifamizni ochib obuna bo‘ling, keyin shu yerga qaytib ballni oling. Bir marta beriladi.',
+    open: { instagram: 'Instagram’ni ochish', telegram: 'Telegram’ni ochish' }, take: 'Obuna bo‘ldim', taken: 'Bonus olindi',
+  },
   game: {
     title: 'Gullar parvozi', lead: 'Qushni gullar orasidan uchiring. Bitta parvozda 4 ta to‘siqdan o‘tsangiz, 1 000 ball sizniki.',
     start: 'O‘yinni boshlash', starting: 'Tayyorlanmoqda', tap: 'Uchish uchun bosing', keys: 'Ekranni bosing yoki probel tugmasidan foydalaning',
     level: '-bosqich', passed: 'To‘siqlar', best: 'Rekord', over: 'Parvoz tugadi', save: 'Yakunlash va saqlash', saving: 'Saqlanmoqda',
     again: 'Yana o‘ynash', won: 'Balansingizga qo‘shildi!', lost: 'Ball uchun 4 ta to‘siq kerak. Yana bir urinib ko‘ring!',
     capped: 'Natija saqlandi. O‘yin orqali olinadigan 25 000 ballni to‘liq yig‘ib bo‘lgansiz.', earned: 'O‘yindan yig‘ilgan',
-    guest: 'Ball olish uchun avval kabinetga kiring. Kirmasdan ham o‘ynash mumkin, lekin natija saqlanmaydi.', field: 'O‘yin maydoni',
+    guest: 'Kabinetga kirmasdan ham o‘ynash mumkin, lekin natija saqlanmaydi va ball berilmaydi.', field: 'O‘yin maydoni',
   },
   admin: {
+    products: 'Gullar', newProduct: 'Yangi gul', editProduct: 'Gulni tahrirlash', edit: 'Tahrirlash', back: 'Ro‘yxatga qaytish',
+    photo: 'Rasm', choosePhoto: 'Rasm tanlash', changePhoto: 'Rasmni almashtirish', photoHint: 'Kvadrat shaklga markazidan kesiladi. Gul o‘rtada va yorug‘ joyda bo‘lsin.', photoNeeded: 'Rasm tanlang', nameNeeded: 'Nomini yozing',
+    photoFailed: 'Bu rasm ochilmadi. JPG, PNG yoki WebP rasm tanlang.', nameUz: 'Nomi (o‘zbekcha)', nameRu: 'Nomi (ruscha)', nameRuHint: 'Bo‘sh qolsa, o‘zbekcha nomi ko‘rinadi.',
+    descriptionUz: 'Tavsif (o‘zbekcha)', descriptionRu: 'Tavsif (ruscha)', descriptionHint: 'Tarkibi, soni, o‘lchami. Saytda «Batafsil» tugmasida ochiladi.', descriptionRuHint: 'Bo‘sh qolsa, o‘zbekcha tavsif ko‘rinadi.', pointsPercent: 'Ball, narxdan foizda', pointsHint: 'Odatda 10.', badPercent: '0 dan 100 gacha son kiriting',
+    category: 'Turi', price: 'Narxi, so‘m', oldPrice: 'Eski narxi, so‘m', oldPriceHint: 'Chegirma ko‘rsatish uchun. Yangi narxdan katta bo‘lsin.', badPrice: 'Kamida 1 000 so‘m kiriting', badOldPrice: 'Eski narx yangi narxdan katta bo‘lishi kerak',
+    available: 'Sotuvda', availableHint: 'O‘chirilsa, gul saytdan yo‘qoladi, eski buyurtmalarda qoladi.', onHome: 'Gullar sahifasida', onSale: 'Aksiya sahifasida', hidden: 'Sotuvda emas',
+    save: 'Saqlash', saving: 'Saqlanmoqda', productSaved: 'Saqlandi. Saytda bir daqiqagacha yangilanadi.',
     staffLink: 'Xodimlar uchun', signInTitle: 'Do‘kon xodimlari uchun kirish', login: 'Login', password: 'Parol', enter: 'Kirish', exit: 'Paneldan chiqish',
     staff: 'Adminlar', staffText: 'Bu odamlar buyurtma va mijozlarni ko‘radi. Admin qo‘shish va o‘chirish faqat bosh adminda.', owner: 'Bosh admin', newStaff: 'Yangi admin',
     staffName: 'Ismi', loginHint: 'Kamida 3 ta belgi: kichik lotin harflari va raqamlar. Masalan: malika', add: 'Admin qo‘shish', reset: 'Yangi parol', removeStaff: 'O‘chirish',
@@ -95,20 +109,20 @@ const uz = {
     slot_unavailable: 'Bu vaqt endi mavjud emas. Boshqa vaqtni tanlang.', product_unavailable: 'Savatdagi gul sotuvdan chiqdi.',
     not_enough_points: 'Balansda ball yetarli emas.', sign_in_required: 'Kabinetga qayta kiring.', invalid_input: 'Kiritilgan ma’lumotni tekshiring.',
     wrong_status: 'Holat allaqachon o‘zgargan. Ro‘yxat yangilandi.', game_already_saved: 'Bu o‘yin allaqachon saqlangan.',
-    game_too_fast: 'O‘yin natijasi tasdiqlanmadi.',
-    wrong_login: 'Login yoki parol noto‘g‘ri.', login_taken: 'Bu login band. Boshqasini tanlang.', owner_only: 'Buni faqat bosh admin qila oladi.',
+    bonus_taken: 'Bu bonusni olib bo‘lgansiz.', game_too_fast: 'O‘yin natijasi tasdiqlanmadi.',
+    bad_image: 'Rasm yuklanmadi. Boshqa rasm tanlang.', wrong_login: 'Login yoki parol noto‘g‘ri.', login_taken: 'Bu login band. Boshqasini tanlang.', owner_only: 'Buni faqat bosh admin qila oladi.',
   },
 };
 
 export type Texts = typeof uz;
 
 const ru: Texts = {
-  nav: { flowers: 'Цветы', sale: 'Акции', free: 'Бесплатно', cart: 'Корзина', account: 'Кабинет', admin: 'Управление', label: 'Главное меню' },
+  nav: { home: 'Главная', flowers: 'Цветы', sale: 'Акции', bonus: 'Бонусы', cart: 'Корзина', account: 'Кабинет', admin: 'Управление', label: 'Главное меню' },
   common: {
     currency: 'сум', retry: 'Повторить', more: 'Показать ещё', loading: 'Загрузка', optional: 'необязательно',
     skip: 'К основному содержанию', toCatalog: 'Посмотреть цветы', hours: 'Ежедневно 10:00 – 00:00', address: 'Адрес магазина',
     notFound: 'Такой страницы нет', notFoundText: 'Возможно, ссылка устарела или написана с ошибкой.',
-    otherLanguage: 'O‘zbekcha', city: 'Ташкент', newTab: 'откроется в новой вкладке',
+    otherLanguage: 'O‘zbekcha', city: 'Ташкент', newTab: 'откроется в новой вкладке', privacy: 'Конфиденциальность',
   },
   home: {
     eyebrow: 'Доставляем по всему Ташкенту', title: 'Цветы скажут лучше слов', lead: 'Букеты, корзины и розы. Вы выбираете, а доставку возьмём на себя.',
@@ -123,6 +137,7 @@ const ru: Texts = {
     contact: 'Контакты', shop: 'Магазин', social: 'Соцсети',
   },
   catalog: {
+    details: 'Подробнее',
     title: 'Цветы сегодня', lead: 'Заказы дороже 600 000 сум доставляем по городу бесплатно',
     filter: 'Фильтр по цене', all: 'Все', high: 'Дороже 1 000 000', add: 'В корзину', added: 'Добавлено в корзину',
     empty: 'По такой цене цветов пока нет', emptyText: 'Выберите другой диапазон или посмотрите все цветы.', showAll: 'Все цветы',
@@ -170,17 +185,30 @@ const ru: Texts = {
     orders: 'Мои заказы', noOrders: 'Заказов пока нет', history: 'История баллов', noHistory: 'Движений баллов пока нет',
     profile: 'Мои данные', save: 'Сохранить', saved: 'Сохранено', logout: 'Выйти',
   },
-  reasons: { order: 'Заказ', game: 'Игра', referral: 'Приглашение друга', spend: 'Оплата заказа', adjust: 'Корректировка магазина' },
+  reasons: { order: 'Заказ', game: 'Игра', referral: 'Приглашение друга', spend: 'Оплата заказа', adjust: 'Корректировка магазина', instagram: 'Подписка в Instagram', telegram: 'Подписка в Telegram' },
   status: { accepted: 'Принят', preparing: 'Готовится', on_the_way: 'В пути', delivered: 'Доставлен', taken: 'Получен' },
+  bonus: {
+    title: 'Бонусы', lead: 'Три способа получить баллы. 1 балл = 1 сум при оплате заказа.', guest: 'Чтобы получать баллы, сначала войдите в кабинет.',
+    game: 'Сыграйте в игру', gameText: 'Пройдите 4 препятствия за один полёт. Начисляем каждый раз, всего до 25 000 баллов.', play: 'Играть',
+    instagram: 'Подпишитесь в Instagram', telegram: 'Подпишитесь в Telegram', socialText: 'Откройте нашу страницу, подпишитесь и вернитесь сюда за баллами. Начисляем один раз.',
+    open: { instagram: 'Открыть Instagram', telegram: 'Открыть Telegram' }, take: 'Подписка оформлена', taken: 'Бонус получен',
+  },
   game: {
     title: 'Цветочный полёт', lead: 'Проведите птицу между цветами. Пройдите 4 препятствия за один полёт и получите 1 000 баллов.',
     start: 'Начать игру', starting: 'Готовим', tap: 'Нажмите, чтобы взлететь', keys: 'Нажимайте на экран или пробел',
     level: '-й уровень', passed: 'Препятствия', best: 'Рекорд', over: 'Полёт окончен', save: 'Завершить и сохранить', saving: 'Сохраняем',
     again: 'Сыграть ещё', won: 'Начислено на ваш баланс!', lost: 'Для баллов нужно пройти 4 препятствия. Попробуйте ещё раз!',
     capped: 'Результат сохранён. Вы уже получили все 25 000 баллов, доступные в игре.', earned: 'Получено в игре',
-    guest: 'Чтобы получать баллы, сначала войдите в кабинет. Играть можно и без входа, но результат не сохранится.', field: 'Игровое поле',
+    guest: 'Играть можно и без входа в кабинет, но результат не сохранится и баллы не начислятся.', field: 'Игровое поле',
   },
   admin: {
+    products: 'Цветы', newProduct: 'Новый товар', editProduct: 'Изменить товар', edit: 'Изменить', back: 'Назад к списку',
+    photo: 'Фото', choosePhoto: 'Выбрать фото', changePhoto: 'Заменить фото', photoHint: 'Обрежется по центру до квадрата. Цветы должны быть в середине и при хорошем свете.', photoNeeded: 'Выберите фото', nameNeeded: 'Введите название',
+    photoFailed: 'Фото не открылось. Выберите JPG, PNG или WebP.', nameUz: 'Название (узбекское)', nameRu: 'Название (русское)', nameRuHint: 'Если пусто, покажем узбекское.',
+    descriptionUz: 'Описание (узбекское)', descriptionRu: 'Описание (русское)', descriptionHint: 'Состав, количество, размер. На сайте открывается по кнопке «Подробнее».', descriptionRuHint: 'Если пусто, покажем узбекское.', pointsPercent: 'Баллы, % от цены', pointsHint: 'Обычно 10.', badPercent: 'Введите число от 0 до 100',
+    category: 'Вид', price: 'Цена, сум', oldPrice: 'Старая цена, сум', oldPriceHint: 'Чтобы показать скидку. Должна быть больше новой.', badPrice: 'Введите не меньше 1 000 сум', badOldPrice: 'Старая цена должна быть больше новой',
+    available: 'В продаже', availableHint: 'Если выключить, товар пропадёт с сайта, но останется в старых заказах.', onHome: 'На странице «Цветы»', onSale: 'На странице акций', hidden: 'Не продаётся',
+    save: 'Сохранить', saving: 'Сохраняем', productSaved: 'Сохранено. На сайте обновится в течение минуты.',
     staffLink: 'Для сотрудников', signInTitle: 'Вход для сотрудников магазина', login: 'Логин', password: 'Пароль', enter: 'Войти', exit: 'Выйти из панели',
     staff: 'Администраторы', staffText: 'Эти люди видят заказы и клиентов. Добавлять и удалять может только главный администратор.', owner: 'Главный', newStaff: 'Новый администратор',
     staffName: 'Имя', loginHint: 'От 3 символов: строчные латинские буквы и цифры. Например: malika', add: 'Добавить', reset: 'Новый пароль', removeStaff: 'Удалить',
@@ -199,8 +227,8 @@ const ru: Texts = {
     slot_unavailable: 'Это время уже недоступно. Выберите другое.', product_unavailable: 'Цветы из корзины сняты с продажи.',
     not_enough_points: 'На балансе недостаточно баллов.', sign_in_required: 'Войдите в кабинет ещё раз.', invalid_input: 'Проверьте введённые данные.',
     wrong_status: 'Статус уже изменился. Список обновлён.', game_already_saved: 'Эта игра уже сохранена.',
-    game_too_fast: 'Результат игры не подтверждён.',
-    wrong_login: 'Неверный логин или пароль.', login_taken: 'Этот логин занят. Выберите другой.', owner_only: 'Это может сделать только главный администратор.',
+    bonus_taken: 'Вы уже получили этот бонус.', game_too_fast: 'Результат игры не подтверждён.',
+    bad_image: 'Фото не загрузилось. Выберите другое.', wrong_login: 'Неверный логин или пароль.', login_taken: 'Этот логин занят. Выберите другой.', owner_only: 'Это может сделать только главный администратор.',
   },
 };
 

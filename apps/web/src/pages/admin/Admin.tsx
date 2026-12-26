@@ -6,13 +6,14 @@ import { useI18n } from '../../lib/i18n';
 import { Field, LoadFailed, Skeleton } from '../../ui/parts';
 import { AdminCustomers } from './Customers';
 import { AdminOrders } from './Orders';
+import { AdminProducts } from './Products';
 import { AdminStaff } from './Staff';
 
 /** The server checks the role on every request; this only decides what to show. */
 export default function AdminPage() {
   const { t } = useI18n();
   const session = useSession();
-  const [tab, setTab] = useState<'orders' | 'customers' | 'staff'>('orders');
+  const [tab, setTab] = useState<'orders' | 'products' | 'customers' | 'staff'>('orders');
   const logout = useMutation({
     mutationFn: api.staffLogout,
     onSuccess: () => {
@@ -24,7 +25,7 @@ export default function AdminPage() {
   if (!session.data) return <div className="wrap page"><LoadFailed error={session.error} retry={() => void session.refetch()} /></div>;
   const admin = session.data.admin;
   if (!admin) return <StaffSignIn />;
-  const tabs = admin.owner ? (['orders', 'customers', 'staff'] as const) : (['orders', 'customers'] as const);
+  const tabs = admin.owner ? (['orders', 'products', 'customers', 'staff'] as const) : (['orders', 'products', 'customers'] as const);
   return (
     <div className="wrap page">
       <div className="page-head">
@@ -39,7 +40,7 @@ export default function AdminPage() {
           <button type="button" className="filter-exit" disabled={logout.isPending} onClick={() => logout.mutate()}><LogOut aria-hidden="true" />{t.admin.exit}</button>
         )}
       </div>
-      {tab === 'orders' ? <AdminOrders /> : tab === 'customers' ? <AdminCustomers /> : <AdminStaff />}
+      {tab === 'orders' ? <AdminOrders /> : tab === 'products' ? <AdminProducts /> : tab === 'customers' ? <AdminCustomers /> : <AdminStaff />}
     </div>
   );
 }

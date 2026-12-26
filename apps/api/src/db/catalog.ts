@@ -3,9 +3,8 @@ import type { products } from './schema.js';
 type NewProduct = typeof products.$inferInsert;
 
 /**
- * The shop's catalogue. Until the admin panel can edit products, change prices and names here
- * and run `npm run db:migrate`: rows are updated by id. To stop selling something set
- * `available: false`, do not delete the line, because old orders still point at it.
+ * The flowers a new database starts with. After that they are edited in the admin panel,
+ * and changing a line here has no effect on a flower that already exists.
  */
 const list: Omit<NewProduct, 'images' | 'position'>[] = [
   { id: 'sofia-fuksiya-savat', category: 'basket', price: 990_000, nameUz: '«SOFIA» Fuksiya va Oq Savat', nameRu: 'Корзина «SOFIA» фуксия и белый' },

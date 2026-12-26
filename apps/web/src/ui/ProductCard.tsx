@@ -5,10 +5,11 @@ import { toggleFavourite, useFavourites } from '../lib/favourites';
 import { useI18n } from '../lib/i18n';
 
 export function ProductCard({ product, eager }: { product: Product; eager: boolean }) {
-  const { t, money, points, name } = useI18n();
+  const { t, lang, money, points, name } = useI18n();
   const quantity = useCart()[product.id] ?? 0;
   const loved = useFavourites().includes(product.id);
   const title = name(product);
+  const description = (lang === 'ru' && product.descriptionRu) || product.descriptionUz || product.descriptionRu;
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   return (
     <li className="card">
@@ -20,6 +21,7 @@ export function ProductCard({ product, eager }: { product: Product; eager: boole
         </button>
       </div>
       <h3>{title}</h3>
+      {description && <details className="card-details"><summary>{t.catalog.details}<span className="sr-only">: {title}</span></summary><p>{description}</p></details>}
       <p className="card-price">
         <strong>{product.oldPrice && <span className="sr-only">{t.catalog.newPrice}: </span>}{money(product.price)}</strong>
         {product.oldPrice && (

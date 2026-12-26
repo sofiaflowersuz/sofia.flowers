@@ -22,6 +22,27 @@
       "when": 1798287128266,
       "tag": "0002_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798292020828,
+      "tag": "0003_product_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798292142204,
+      "tag": "0004_product_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798293227404,
+      "tag": "0005_social_bonuses",
+      "breakpoints": true
     }
   ]
 }

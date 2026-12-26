@@ -5,7 +5,7 @@ Toshkentdagi gul do'koni uchun veb do'kon. Talablar: `docs/docs.md`. Qarorlar va
 ## Tuzilma
 
 - `packages/shared`: narx, yetkazish, ball, vaqt va o'yin qoidalari. Server ham, sayt ham shu yerdan oladi. Qoidani boshqa joyda takrorlamang.
-- `apps/api`: NestJS. `src/db/schema.ts` baza sxemasi, `src/db/catalog.ts` mahsulotlar.
+- `apps/api`: NestJS. `src/db/schema.ts` baza sxemasi, `src/db/catalog.ts` bo'sh bazaning boshlang'ich mahsulotlari, keyin ular admin panelda tahrirlanadi (`src/products/admin-products.controller.ts`). Yuklangan rasmlar `product_images` jadvalida.
 - `apps/web`: React va Vite. Matnlar `src/lib/texts.ts`, ranglar `src/styles/tokens.css`, dizayn yo'nalishi `design.md`.
 - `api/index.js`: Vercel kirish nuqtasi.
 

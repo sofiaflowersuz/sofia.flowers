@@ -46,7 +46,7 @@ svg.lucide.divider { width: 14px; height: 14px; margin-top: var(--s1); overflow:
 .top-account { display: none; }
 .count { position: absolute; top: 1px; right: -1px; min-width: 19px; padding: 0 5px; border-radius: var(--radius-full); background: var(--rose); color: #fff; font-size: 0.6875rem; line-height: 19px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; animation: pop 280ms ease-out; }
 
-.tabs { position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding: 0 var(--s1) env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); }
+.tabs { position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, auto); height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding: 0 var(--s1) env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--body); font-size: 0.75rem; font-weight: 500; text-decoration: none; }
 .tab-icon { position: relative; display: grid; place-items: center; width: 48px; height: 28px; border-radius: var(--radius-full); transition: background var(--quick); }
 .tab .count { top: -4px; right: 2px; }

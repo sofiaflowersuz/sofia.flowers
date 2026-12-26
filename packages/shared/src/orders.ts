@@ -11,7 +11,9 @@ export function nextStatus(status: OrderStatus, fulfillment: Fulfillment): Order
   return null;
 }
 
-export type ProductCategory = 'basket' | 'box' | 'bouquet' | 'roses';
+export const PRODUCT_CATEGORIES = ['bouquet', 'roses', 'basket', 'box'] as const;
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+export const MAX_PRICE = 100_000_000;
 
 export interface Product {
   id: string;
@@ -21,10 +23,25 @@ export interface Product {
   price: number;
   oldPrice: number | null;
   points: number;
+  /** Empty until an admin writes something. */
+  descriptionUz: string;
+  descriptionRu: string;
   image: string;
   onSale: boolean;
   onHome: boolean;
 }
+
+export interface AdminProduct extends Product {
+  /** False: not for sale, hidden from the shop, still shown in old orders. */
+  available: boolean;
+  /** Share of the price given back as points. */
+  pointsPercent: number;
+}
+
+export const MAX_DESCRIPTION = 1000;
+
+/** What an admin fills in. `image` is a path returned by the upload, or the current one. */
+export type ProductInput = Pick<AdminProduct, 'nameUz' | 'nameRu' | 'category' | 'price' | 'oldPrice' | 'descriptionUz' | 'descriptionRu' | 'pointsPercent' | 'image' | 'available' | 'onSale' | 'onHome'>;
 
 export interface OrderItem {
   productId: string;
@@ -97,7 +114,12 @@ export interface SessionInfo {
   devLogin: boolean;
 }
 
-export type PointsReason = 'order' | 'game' | 'referral' | 'spend' | 'adjust';
+/** Following the shop on these pays once per account. */
+export const SOCIAL_NETWORKS = ['instagram', 'telegram'] as const;
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+export const SOCIAL_REWARD = 1_000;
+
+export type PointsReason = 'order' | 'game' | 'referral' | 'spend' | 'adjust' | SocialNetwork;
 export interface PointsEntry {
   id: number;
   amount: number;

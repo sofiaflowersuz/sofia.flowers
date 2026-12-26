@@ -1,7 +1,7 @@
 import { inPriceRange, PRICE_RANGES, type PriceRangeId, type Product, type ProductCategory } from '@sofia/shared';
 import { ArrowRight, Banknote, Flower2, Gift, Heart, Mail, Phone, Tag, Truck, WifiOff, X, Zap } from 'lucide-react';
-import { type ReactNode, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { type ReactNode, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { useProducts } from '../lib/api';
 import { useFavourites } from '../lib/favourites';
 import { groupDigits, useI18n } from '../lib/i18n';
@@ -41,7 +41,7 @@ function Hero() {
           <p className="eyebrow">{t.home.eyebrow}</p>
           <h1>{t.home.title}</h1>
           <p className="hero-lead">{t.home.lead}</p>
-          <a className="button" href="#gullar">{t.home.choose}<ArrowRight aria-hidden="true" /></a>
+          <Link className="button" to="/gullar">{t.home.choose}<ArrowRight aria-hidden="true" /></Link>
           <ul className="hero-perks">
             <li><Zap aria-hidden="true" />{t.home.fast}</li>
             <li><Truck aria-hidden="true" />{t.home.freeCourier}</li>
@@ -60,26 +60,6 @@ function Hero() {
 
 export function HomePage() {
   const { t } = useI18n();
-  const [range, setRange] = useState<PriceRangeId>('all');
-  const [kind, setKind] = useState<ProductCategory | null>(null);
-  const [lovedOnly, setLovedOnly] = useState(false);
-  const loved = useFavourites();
-  const catalogue = useRef<HTMLElement>(null);
-  const label = (id: PriceRangeId, min: number, max: number) =>
-    id === 'all' ? t.catalog.all : id === 'high' ? t.catalog.high : `${groupDigits(min)} – ${groupDigits(max)}`;
-
-  function showKind(id: ProductCategory) {
-    setKind(id);
-    setRange('all');
-    setLovedOnly(false);
-    catalogue.current?.scrollIntoView();
-  }
-  function showAll() {
-    setKind(null);
-    setRange('all');
-    setLovedOnly(false);
-  }
-
   return (
     <>
       <Hero />
@@ -92,10 +72,10 @@ export function HomePage() {
         <ul className="kind-list">
           {KINDS.map(({ id, image }) => (
             <li key={id}>
-              <button type="button" className="kind" onClick={() => showKind(id)}>
+              <Link className="kind" to={`/gullar?turi=${id}`}>
                 <img src={`/bouquets/${image}.webp`} alt="" width="840" height="840" loading="lazy" />
                 <span>{t.home[id]}<ArrowRight aria-hidden="true" /></span>
-              </button>
+              </Link>
             </li>
           ))}
           <li>
@@ -105,7 +85,7 @@ export function HomePage() {
             </Link>
           </li>
           <li>
-            <Link className="kind kind-play" to="/bepul">
+            <Link className="kind kind-play" to="/bonuslar">
               <strong className="script" aria-hidden="true">+1 000</strong>
               <span>{t.home.play}<ArrowRight aria-hidden="true" /></span>
             </Link>
@@ -113,43 +93,12 @@ export function HomePage() {
         </ul>
       </section>
 
-      <section ref={catalogue} id="gullar" className="catalogue">
-        <div className="wrap catalogue-row">
-          <div className="catalogue-head">
-            <p className="eyebrow">{t.home.today}</p>
-            <h2>{kind ? t.home[kind] : t.catalog.title}</h2>
-            <p>{t.catalog.lead}</p>
-            <div className="filters" role="group" aria-label={t.catalog.filter}>
-              {kind && (
-                <button type="button" className="filter-kind" aria-label={`${t.home.clear}: ${t.home[kind]}`} onClick={() => setKind(null)}>
-                  {t.home[kind]}<X aria-hidden="true" />
-                </button>
-              )}
-              {PRICE_RANGES.map(({ id, min, max }) => (
-                <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>{label(id, min, max)}</button>
-              ))}
-              {(loved.length > 0 || lovedOnly) && (
-                <button type="button" aria-pressed={lovedOnly} onClick={() => setLovedOnly(!lovedOnly)}><Heart aria-hidden="true" />{t.home.favourites}</button>
-              )}
-            </div>
-          </div>
-          <ProductGrid
-            filter={(p) => p.onHome && inPriceRange(p.price, range) && (!kind || p.category === kind) && (!lovedOnly || loved.includes(p.id))}
-            empty={
-              <Notice title={t.catalog.empty} text={t.catalog.emptyText} icon={<Flower2 />}>
-                <button type="button" className="button" onClick={showAll}>{t.catalog.showAll}</button>
-              </Notice>
-            }
-          />
-        </div>
-      </section>
-
       <section className="story">
         <div className="story-photo"><p className="script">{t.home.story}<Heart aria-hidden="true" /></p></div>
         <div className="story-panel">
           <h2>{t.home.expressTitle}</h2>
           <p>{t.home.expressText}</p>
-          <a className="button white" href="#gullar">{t.home.order}<ArrowRight aria-hidden="true" /></a>
+          <Link className="button white" to="/gullar">{t.home.order}<ArrowRight aria-hidden="true" /></Link>
         </div>
       </section>
 
@@ -160,6 +109,58 @@ export function HomePage() {
         <li><Phone aria-hidden="true" /><div><strong>{t.home.callTitle}</strong><p><a href={`tel:${SHOP.phone}`}>{SHOP.phoneText}</a></p></div></li>
       </ul>
     </>
+  );
+}
+
+export function FlowersPage() {
+  const { t } = useI18n();
+  // The kind is in the address, so the tiles on the home page can link to it and Back works.
+  const [params, setParams] = useSearchParams();
+  const kind = KINDS.find(({ id }) => id === params.get('turi'))?.id ?? null;
+  const [range, setRange] = useState<PriceRangeId>('all');
+  const [lovedOnly, setLovedOnly] = useState(false);
+  const loved = useFavourites();
+  const label = (id: PriceRangeId, min: number, max: number) =>
+    id === 'all' ? t.catalog.all : id === 'high' ? t.catalog.high : `${groupDigits(min)} – ${groupDigits(max)}`;
+  const clearKind = () => setParams({}, { replace: true });
+
+  function showAll() {
+    clearKind();
+    setRange('all');
+    setLovedOnly(false);
+  }
+
+  return (
+    <section className="catalogue">
+      <div className="wrap catalogue-row">
+        <div className="catalogue-head">
+          <p className="eyebrow">{t.home.today}</p>
+          <h1>{kind ? t.home[kind] : t.catalog.title}</h1>
+          <p>{t.catalog.lead}</p>
+          <div className="filters" role="group" aria-label={t.catalog.filter}>
+            {kind && (
+              <button type="button" className="filter-kind" aria-label={`${t.home.clear}: ${t.home[kind]}`} onClick={clearKind}>
+                {t.home[kind]}<X aria-hidden="true" />
+              </button>
+            )}
+            {PRICE_RANGES.map(({ id, min, max }) => (
+              <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>{label(id, min, max)}</button>
+            ))}
+            {(loved.length > 0 || lovedOnly) && (
+              <button type="button" aria-pressed={lovedOnly} onClick={() => setLovedOnly(!lovedOnly)}><Heart aria-hidden="true" />{t.home.favourites}</button>
+            )}
+          </div>
+        </div>
+        <ProductGrid
+          filter={(p) => p.onHome && inPriceRange(p.price, range) && (!kind || p.category === kind) && (!lovedOnly || loved.includes(p.id))}
+          empty={
+            <Notice title={t.catalog.empty} text={t.catalog.emptyText} icon={<Flower2 />}>
+              <button type="button" className="button" onClick={showAll}>{t.catalog.showAll}</button>
+            </Notice>
+          }
+        />
+      </div>
+    </section>
   );
 }
 

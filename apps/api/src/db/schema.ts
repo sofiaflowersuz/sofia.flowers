@@ -1,7 +1,7 @@
-import type { ProductCategory } from '@sofia/shared';
+import type { ProductCategory, SocialNetwork } from '@sofia/shared';
 import { sql } from 'drizzle-orm';
 import {
-  boolean, check, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp,
+  boolean, check, customType, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp,
   uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -11,7 +11,7 @@ export const orderStatus = pgEnum('order_status', ['accepted', 'preparing', 'on_
 export const fulfillment = pgEnum('fulfillment', ['delivery', 'pickup']);
 export const deliveryMethod = pgEnum('delivery_method', ['courier', 'express']);
 export const paymentMethod = pgEnum('payment_method', ['cash', 'points']);
-export const pointsReason = pgEnum('points_reason', ['order', 'game', 'referral', 'spend', 'adjust']);
+export const pointsReason = pgEnum('points_reason', ['order', 'game', 'referral', 'spend', 'adjust', 'instagram', 'telegram']);
 
 // Row level security is on and has no policies: Supabase exposes public tables over its own API, and this closes them.
 // The server connects as the owner of the tables, so it is not affected.
@@ -21,6 +21,7 @@ export const products = pgTable('products', {
   nameRu: text('name_ru').notNull(),
   brand: text('brand').notNull().default('Sofia Flowers'),
   description: text('description'),
+  descriptionRu: text('description_ru'),
   category: text('category').$type<ProductCategory>().notNull(),
   price: integer('price').notNull(),
   oldPrice: integer('old_price'),
@@ -32,8 +33,19 @@ export const products = pgTable('products', {
   position: integer('position').notNull().default(0),
 }, (t) => [
   check('products_price_positive', sql`${t.price} > 0`),
+  check('products_points_percent_range', sql`${t.pointsPercent} between 0 and 100`),
   check('products_old_price_higher', sql`${t.oldPrice} is null or ${t.oldPrice} > ${t.price}`),
 ]).enableRLS();
+
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({ dataType: () => 'bytea' });
+
+/** Photos uploaded in the admin panel. A row never changes, so browsers may keep it forever. */
+export const productImages = pgTable('product_images', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  type: text('type').notNull(),
+  bytes: bytea('bytes').notNull(),
+  createdAt: createdAt(),
+}).enableRLS();
 
 export const customers = pgTable('customers', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -151,3 +163,10 @@ export const gameResults = pgTable('game_results', {
   obstacles: integer('obstacles'),
   points: integer('points').notNull().default(0),
 }, (t) => [index('game_results_customer_idx').on(t.customerId, t.obstacles)]).enableRLS();
+
+/** One row per network and customer, so following the shop pays once. */
+export const socialBonuses = pgTable('social_bonuses', {
+  customerId: uuid('customer_id').notNull().references(() => customers.id),
+  network: text('network').$type<SocialNetwork>().notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.customerId, t.network] })]).enableRLS();

@@ -52,6 +52,7 @@ Qabul mezonlari AC-1 … AC-17 [docs/docs.md](../docs.md) 14-bo'limida.
 | /auth/dev | POST | faqat lokal (`DEV_LOGIN=1`, production emas) |
 | /me (PATCH) · /me/orders · /me/points | GET/PATCH | mijoz |
 | /orders | POST | public, ball uchun mijoz |
+| /bonuses · /bonuses/:network | GET/POST | mijoz |
 | /game/stats · /game/start · /game/:id/finish | GET/POST | mijoz |
 | /admin/orders · /admin/orders/:id/status | GET/PATCH | admin |
 | /admin/customers · /admin/customers/:id/adjust | GET/POST | admin |
@@ -92,3 +93,6 @@ Qabul mezonlari AC-1 … AC-17 [docs/docs.md](../docs.md) 14-bo'limida.
 
 - O'yin brauzerda ishlaydi, shuning uchun aldashni to'liq to'sib bo'lmaydi. Server juda tez natijani rad etadi va jami foyda 25 000 ball bilan cheklangan.
 - Rate limit har bir server nusxasining xotirasida turadi, Vercel'da u taxminiy.
+- Mahsulotlarni barcha adminlar panelda qo'shadi va tahrirlaydi. O'chirish yo'q, faqat sotuvdan olinadi, chunki eski buyurtmalar mahsulotga bog'langan. `db:migrate` faqat yetishmayotgan boshlang'ich mahsulotlarni qo'shadi, tahrirlarni bosib ketmaydi.
+- Yuklangan rasmlar bazada saqlanadi (`product_images`), brauzer ularni oldindan kichraytiradi. Rasmlar yuzlab bo'lsa, alohida fayl omboriga ko'chirish kerak bo'ladi.
+- Instagram va Telegram obunasi uchun bir martadan 1 000 ball (`social_bonuses`). Obuna tekshirilmaydi, mijozning so'ziga ishoniladi: Instagram obunachilarni boshqa saytlarga bildirmaydi. Telegram'ni keyin bot orqali tekshirish mumkin.

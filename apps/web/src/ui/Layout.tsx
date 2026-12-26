@@ -1,4 +1,4 @@
-import { CircleUserRound, Flower2, Gift, MapPin, Phone, ShoppingBag, Tag } from 'lucide-react';
+import { CircleUserRound, Flower2, Gift, House, MapPin, Phone, ShoppingBag, Tag } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { countItems, useCart } from '../lib/cart';
@@ -6,9 +6,10 @@ import { toggleLang, useI18n } from '../lib/i18n';
 import { SHOP } from '../lib/shop';
 
 const tabs = [
-  { to: '/', key: 'flowers', Icon: Flower2 },
+  { to: '/', key: 'home', Icon: House },
+  { to: '/gullar', key: 'flowers', Icon: Flower2 },
   { to: '/aksiya', key: 'sale', Icon: Tag },
-  { to: '/bepul', key: 'free', Icon: Gift },
+  { to: '/bonuslar', key: 'bonus', Icon: Gift },
   { to: '/savat', key: 'cart', Icon: ShoppingBag },
   { to: '/kabinet', key: 'account', Icon: CircleUserRound },
 ] as const;
@@ -69,6 +70,7 @@ export function Layout() {
               <MapPin aria-hidden="true" />{t.common.address}<span className="sr-only"> ({t.common.newTab})</span>
             </a>
             <p>{t.common.city}</p>
+            <Link to="/maxfiylik">{t.common.privacy}</Link>
             <Link to="/admin">{t.admin.staffLink}</Link>
           </div>
           <div>

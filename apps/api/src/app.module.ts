@@ -15,6 +15,8 @@ import { MeController } from './me/me.controller.js';
 import { OrdersController } from './orders/orders.controller.js';
 import { OrdersService } from './orders/orders.service.js';
 import { PointsService } from './orders/points.service.js';
+import { AdminProductsController } from './products/admin-products.controller.js';
+import { BonusController } from './bonus/bonus.controller.js';
 import { ProductsController } from './products/products.controller.js';
 
 /** Dependencies are injected by explicit token, so no decorator metadata is needed from the compiler. */
@@ -24,7 +26,7 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 200 }])],
-      controllers: [AuthController, ProductsController, OrdersController, MeController, GameController, AdminController, StaffController],
+      controllers: [AuthController, ProductsController, OrdersController, MeController, GameController, AdminController, StaffController, AdminProductsController, BonusController],
       providers: [
         { provide: CONFIG, useValue: config },
         { provide: DB, useValue: db },

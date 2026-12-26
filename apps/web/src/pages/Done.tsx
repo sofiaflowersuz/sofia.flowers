@@ -13,7 +13,7 @@ export function DonePage() {
   if (!order) {
     return (
       <div className="wrap page">
-        <Notice title={t.done.none} icon={<Flower2 />}><Link className="button" to="/">{t.common.toCatalog}</Link></Notice>
+        <Notice title={t.done.none} icon={<Flower2 />}><Link className="button" to="/gullar">{t.common.toCatalog}</Link></Notice>
       </div>
     );
   }
@@ -35,7 +35,7 @@ export function DonePage() {
         </dl>
         {order.pointsEarned > 0 && <p className="summary-earn">{t.done.points}: <strong>+{points(order.pointsEarned)}</strong></p>}
         <div className="button-row">
-          <Link className="button" to="/">{t.common.toCatalog}</Link>
+          <Link className="button" to="/gullar">{t.common.toCatalog}</Link>
           {user && <Link className="button secondary" to="/kabinet">{t.done.mine}</Link>}
         </div>
       </section>

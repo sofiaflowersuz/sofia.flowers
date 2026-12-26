@@ -73,7 +73,7 @@ function Profile({ user }: { user: SessionUser }) {
         <div className="balance-game">
           <p>{t.account.gameTotal}: <strong>{points(user.gamePoints)}</strong> / {points(GAME_POINTS_CAP)}</p>
           <progress max={GAME_POINTS_CAP} value={user.gamePoints} aria-label={t.account.gameTotal} />
-          <Link className="button light" to="/bepul"><Gamepad2 aria-hidden="true" />{t.account.play}</Link>
+          <Link className="button light" to="/bonuslar"><Gamepad2 aria-hidden="true" />{t.account.play}</Link>
         </div>
       </section>
       <Invite code={user.referralCode} />

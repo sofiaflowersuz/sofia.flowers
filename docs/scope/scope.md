@@ -91,6 +91,6 @@ Spec [0001](../specs/0001-sofia-flowers-shop.md) · code in `apps/api/src/admin/
 
 ## Deferred
 - **Click / Payme**: merchant ulangandan keyin · needs a decision
-- **Admin product editing**: hozircha mahsulotlar `apps/api/src/db/catalog.ts` faylida
-- **Product details**: tavsif va tarkib egasidan kutilmoqda
+- **Admin product editing**: qilindi (qo'shish, tahrirlash, rasm, sotuvdan olish). Qoldi: tartibni o'zgartirish
+- **Product details**: tavsif maydoni bor, adminlar panelda yozadi, kartada "Batafsil" ostida ochiladi
 - **Notifications**: hozircha yo'q, buyurtma telefon orqali tasdiqlanadi

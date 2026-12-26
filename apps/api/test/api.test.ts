@@ -388,3 +388,82 @@ describe('staff of the admin panel', () => {
     expect(codes[10]).toBe(429);
   });
 });
+
+describe('products in the admin panel', () => {
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const input = { nameUz: 'Sinov gul', nameRu: 'Тест', category: 'roses', price: 123_000, oldPrice: null, descriptionUz: '15 ta atirgul', descriptionRu: '', pointsPercent: 20, image: '/bouquets/osmon-pushti-buket.webp', available: true, onSale: false, onHome: true };
+  const shop = async () => (await new Client().send<Product[]>('GET', '/products')).body;
+
+  it('adds, changes and hides a flower, and keeps it through the next migration', async () => {
+    const boss = await admin();
+    const added = await boss.send<Product>('POST', '/admin/products', input);
+    expect(added.status).toBe(201);
+    expect((await shop())[0]).toMatchObject({ id: added.body.id, price: 123_000, points: 24_600, descriptionUz: '15 ta atirgul' });
+    const path = `/admin/products/${added.body.id}`;
+    expect((await boss.send('PUT', path, { ...input, price: 150_000, oldPrice: 200_000, onSale: true })).body).toMatchObject({ price: 150_000, oldPrice: 200_000, onSale: true });
+
+    const [seed] = (await boss.send<Product[]>('GET', '/admin/products')).body.filter((p) => p.id === 'moviy-krem-buket');
+    await boss.send('PUT', '/admin/products/moviy-krem-buket', { ...input, nameUz: 'Boshqa nom', price: 310_000 });
+    await connection.migrate();
+    expect((await shop()).find((p) => p.id === 'moviy-krem-buket')).toMatchObject({ nameUz: 'Boshqa nom', price: 310_000 });
+    const { nameUz, nameRu, category, price, oldPrice, descriptionUz, descriptionRu, image, onSale, onHome } = seed!;
+    await boss.send('PUT', '/admin/products/moviy-krem-buket', { nameUz, nameRu, category, price, oldPrice, descriptionUz, descriptionRu, pointsPercent: 10, image, onSale, onHome, available: true });
+
+    await boss.send('PUT', path, { ...input, available: false });
+    expect((await shop()).some((p) => p.id === added.body.id)).toBe(false);
+  });
+
+  it('refuses bad values and people who are not admins', async () => {
+    const boss = await admin();
+    for (const bad of [{ price: 0 }, { price: 1.5 }, { pointsPercent: 101 }, { descriptionUz: 'x'.repeat(1001) }, { oldPrice: 100_000 }, { nameUz: ' ' }, { category: 'x' }, { image: 'https://evil.example/a.png' }]) {
+      expect((await boss.send('POST', '/admin/products', { ...input, ...bad })).status, JSON.stringify(bad)).toBe(400);
+    }
+    expect((await boss.send('POST', '/admin/products', { ...input, image: `/api/images/${randomUUID()}` })).body).toEqual({ code: 'bad_image' });
+    expect((await boss.send('PUT', '/admin/products/yoq', input)).status).toBe(404);
+    expect((await new Client().send('POST', '/admin/products', input)).status).toBe(401);
+    expect((await (await customer()).send('PUT', '/admin/products/moviy-krem-buket', input)).status).toBe(403);
+  });
+
+  it('stores a photo and serves it unchanged, but not other files', async () => {
+    const login = await fetch(`${base}/auth/dev`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'boss@example.com' }) });
+    const cookie = login.headers.getSetCookie()[0]!.split(';')[0]!;
+    const upload = (body: Buffer<ArrayBuffer>, type: string, headers = { cookie }) => fetch(`${base}/admin/images`, { method: 'POST', headers: { ...headers, 'content-type': type }, body });
+    const stored = await upload(PNG, 'image/png');
+    expect(stored.status).toBe(201);
+    const { image } = (await stored.json()) as { image: string };
+    const served = await fetch(base.replace('/api', '') + image);
+    expect(served.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(await served.arrayBuffer()).equals(PNG)).toBe(true);
+    expect((await upload(PNG, 'image/webp')).status).toBe(201);
+    expect((await upload(Buffer.from('<script>alert(1)</script>'), 'image/png')).status).toBe(400);
+    expect((await upload(PNG, 'image/png', { cookie: '' })).status).toBe(401);
+
+    // Unused photos go away after a day, used ones stay.
+    const boss = await admin();
+    const used = await boss.send<Product>('POST', '/admin/products', { ...input, image, available: false });
+    expect(used.status).toBe(201);
+    await connection.db.execute(sql`update product_images set created_at = now() - interval '2 days'`);
+    await upload(PNG, 'image/png');
+    const left = (await connection.db.execute(sql`select id from product_images`)) as unknown as { rows: unknown[] };
+    expect(left.rows).toHaveLength(2);
+    expect((await fetch(base.replace('/api', '') + image)).status).toBe(200);
+  });
+});
+
+describe('bonuses for following the shop', () => {
+  it('pays 1000 for each network once, even when asked twice at the same moment', async () => {
+    const client = await customer();
+    const both = await Promise.all([client.send('POST', '/bonuses/instagram'), client.send('POST', '/bonuses/instagram')]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await client.send('POST', '/bonuses/telegram')).body).toEqual({ awarded: 1_000 });
+    expect((await client.send('POST', '/bonuses/telegram')).body).toEqual({ code: 'bonus_taken' });
+    expect((await client.user()).points).toBe(2_000);
+    expect((await client.send<{ taken: string[] }>('GET', '/bonuses')).body.taken.sort()).toEqual(['instagram', 'telegram']);
+    expect((await client.send<Page<PointsEntry>>('GET', '/me/points')).body.items.map((e) => e.reason)).toEqual(['telegram', 'instagram']);
+  });
+
+  it('refuses other networks and guests', async () => {
+    expect((await (await customer()).send('POST', '/bonuses/facebook')).status).toBe(400);
+    expect((await new Client().send('POST', '/bonuses/telegram')).status).toBe(401);
+  });
+});
