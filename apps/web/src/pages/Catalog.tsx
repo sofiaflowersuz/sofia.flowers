@@ -1,10 +1,10 @@
-import { inPriceRange, PRICE_RANGES, type PriceRangeId, type Product, type ProductCategory } from '@sofia/shared';
+import type { Product, ProductCategory } from '@sofia/shared';
 import { ArrowRight, Banknote, Flower2, Gift, Heart, Mail, Phone, Tag, Truck, WifiOff, X, Zap } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useProducts } from '../lib/api';
 import { useFavourites } from '../lib/favourites';
-import { groupDigits, useI18n } from '../lib/i18n';
+import { useI18n } from '../lib/i18n';
 import { SHOP } from '../lib/shop';
 import { Notice, Skeleton } from '../ui/parts';
 import { ProductCard } from '../ui/ProductCard';
@@ -29,7 +29,7 @@ function ProductGrid({ filter, empty }: { filter: (product: Product) => boolean;
   }
   const shown = products.data.filter(filter);
   if (shown.length === 0) return empty;
-  return <ul className="grid">{shown.map((p, i) => <ProductCard key={p.id} product={p} eager={i < 3} />)}</ul>;
+  return <ul className="grid">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</ul>;
 }
 
 function Hero() {
@@ -49,16 +49,14 @@ function Hero() {
           </ul>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <img src="/hero.webp" alt="" width="1180" height="1040" fetchPriority="high" />
-          <p className="hero-tag">{t.home.tag}<Heart /></p>
-          <p className="script hero-script">{t.home.note}</p>
+          <img src="/hero-boutique.webp" alt="" width="1127" height="1336" fetchPriority="high" />
         </div>
       </div>
     </section>
   );
 }
 
-export function HomePage() {
+function Home() {
   const { t } = useI18n();
   return (
     <>
@@ -92,15 +90,16 @@ export function HomePage() {
           </li>
         </ul>
       </section>
+    </>
+  );
+}
 
-      <section className="story">
-        <div className="story-photo"><p className="script">{t.home.story}<Heart aria-hidden="true" /></p></div>
-        <div className="story-panel">
-          <h2>{t.home.expressTitle}</h2>
-          <p>{t.home.expressText}</p>
-          <Link className="button white" to="/gullar">{t.home.order}<ArrowRight aria-hidden="true" /></Link>
-        </div>
-      </section>
+/** The shop photo and the promises that close the page, below the flowers. */
+function Closing() {
+  const { t } = useI18n();
+  return (
+    <>
+      <section className="story"><p className="script">{t.home.story}<Heart aria-hidden="true" /></p></section>
 
       <ul className="wrap perks">
         <li><Mail aria-hidden="true" /><div><strong>{t.home.cardTitle}</strong><p>{t.home.cardText}</p></div></li>
@@ -112,55 +111,99 @@ export function HomePage() {
   );
 }
 
-export function FlowersPage() {
+/**
+ * Home and Flowers are one long page. The address and the menu follow the scroll,
+ * and opening either address scrolls to its part.
+ */
+export function ShopPage() {
+  const { key, pathname, search, state } = useLocation();
+  const navigate = useNavigate();
+  const flowers = useRef<HTMLElement>(null);
+  const opened = useRef(false);
+  /** While the page scrolls by itself, the parts it passes must not change the address. */
+  const travelling = useRef(false);
+
+  useEffect(() => {
+    const first = !opened.current;
+    opened.current = true;
+    if (!first && (state as { scrolled?: boolean } | null)?.scrolled) return;
+    travelling.current = true;
+    const calm = first || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = calm ? 'instant' : 'smooth';
+    if (pathname === '/gullar') flowers.current!.scrollIntoView({ behavior });
+    else window.scrollTo({ top: 0, behavior });
+    const timer = setTimeout(() => (travelling.current = false), calm ? 100 : 1200);
+    return () => clearTimeout(timer);
+    // `key` changes with every click on a link, also one to the address already open.
+  }, [key]);
+
+  useEffect(() => {
+    let frame = 0;
+    function follow() {
+      frame = 0;
+      if (travelling.current) return;
+      const part = flowers.current!.getBoundingClientRect().top < window.innerHeight * 0.4 ? '/gullar' : '/';
+      if (part !== pathname) void navigate({ pathname: part, search }, { replace: true, state: { scrolled: true } });
+    }
+    const onScroll = () => (frame ||= requestAnimationFrame(follow));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname, search, navigate]);
+
+  return (
+    <>
+      <Home />
+      <section ref={flowers} className="catalogue"><Flowers /></section>
+      <Closing />
+    </>
+  );
+}
+
+function Flowers() {
   const { t } = useI18n();
-  // The kind is in the address, so the tiles on the home page can link to it and Back works.
+  // The kind is in the address, so the tiles above can link to it and Back works.
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find(({ id }) => id === params.get('turi'))?.id ?? null;
-  const [range, setRange] = useState<PriceRangeId>('all');
   const [lovedOnly, setLovedOnly] = useState(false);
   const loved = useFavourites();
-  const label = (id: PriceRangeId, min: number, max: number) =>
-    id === 'all' ? t.catalog.all : id === 'high' ? t.catalog.high : `${groupDigits(min)} – ${groupDigits(max)}`;
   const clearKind = () => setParams({}, { replace: true });
 
   function showAll() {
     clearKind();
-    setRange('all');
     setLovedOnly(false);
   }
 
   return (
-    <section className="catalogue">
-      <div className="wrap catalogue-row">
-        <div className="catalogue-head">
-          <p className="eyebrow">{t.home.today}</p>
-          <h1>{kind ? t.home[kind] : t.catalog.title}</h1>
-          <p>{t.catalog.lead}</p>
-          <div className="filters" role="group" aria-label={t.catalog.filter}>
-            {kind && (
-              <button type="button" className="filter-kind" aria-label={`${t.home.clear}: ${t.home[kind]}`} onClick={clearKind}>
-                {t.home[kind]}<X aria-hidden="true" />
-              </button>
-            )}
-            {PRICE_RANGES.map(({ id, min, max }) => (
-              <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>{label(id, min, max)}</button>
-            ))}
-            {(loved.length > 0 || lovedOnly) && (
-              <button type="button" aria-pressed={lovedOnly} onClick={() => setLovedOnly(!lovedOnly)}><Heart aria-hidden="true" />{t.home.favourites}</button>
-            )}
-          </div>
-        </div>
-        <ProductGrid
-          filter={(p) => p.onHome && inPriceRange(p.price, range) && (!kind || p.category === kind) && (!lovedOnly || loved.includes(p.id))}
-          empty={
-            <Notice title={t.catalog.empty} text={t.catalog.emptyText} icon={<Flower2 />}>
-              <button type="button" className="button" onClick={showAll}>{t.catalog.showAll}</button>
-            </Notice>
-          }
-        />
+    <div className="wide">
+      <div className="section-head">
+        <p className="eyebrow">{t.home.today}</p>
+        <h2>{kind ? t.home[kind] : t.catalog.title}</h2>
+        <Heart className="divider" aria-hidden="true" />
       </div>
-    </section>
+      {(kind || loved.length > 0 || lovedOnly) && (
+        <div className="filters" role="group" aria-label={t.catalog.filter}>
+          {kind && (
+            <button type="button" className="filter-kind" aria-label={`${t.home.clear}: ${t.home[kind]}`} onClick={clearKind}>
+              {t.home[kind]}<X aria-hidden="true" />
+            </button>
+          )}
+          {(loved.length > 0 || lovedOnly) && (
+            <button type="button" aria-pressed={lovedOnly} onClick={() => setLovedOnly(!lovedOnly)}><Heart aria-hidden="true" />{t.home.favourites}</button>
+          )}
+        </div>
+      )}
+      <ProductGrid
+        filter={(p) => p.onHome && (!kind || p.category === kind) && (!lovedOnly || loved.includes(p.id))}
+        empty={
+          <Notice title={t.catalog.empty} text={t.catalog.emptyText} icon={<Flower2 />}>
+            <button type="button" className="button" onClick={showAll}>{t.catalog.showAll}</button>
+          </Notice>
+        }
+      />
+    </div>
   );
 }
 

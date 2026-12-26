@@ -57,7 +57,12 @@ class Client {
 }
 
 const admin = () => new Client().signIn('boss@example.com');
-const customer = (ref?: string) => new Client().signIn(`${randomUUID()}@example.com`, ref);
+const newcomer = (ref?: string) => new Client().signIn(`${randomUUID()}@example.com`, ref);
+async function customer(ref?: string) {
+  const client = await newcomer(ref);
+  expect((await client.send('PATCH', '/me', { name: 'Sinov', phone: '901234567' })).status).toBe(200);
+  return client;
+}
 
 const CHEAP = 'osmon-pushti-buket'; // 300 000
 const DEAR = 'sofia-fuksiya-savat'; // 990 000
@@ -465,5 +470,26 @@ describe('bonuses for following the shop', () => {
   it('refuses other networks and guests', async () => {
     expect((await (await customer()).send('POST', '/bonuses/facebook')).status).toBe(400);
     expect((await new Client().send('POST', '/bonuses/telegram')).status).toBe(401);
+  });
+});
+
+describe('registration', () => {
+  it('needs a phone number: without one nothing is saved and no points are given', async () => {
+    const client = await newcomer();
+    for (const phone of ['', '90123', undefined]) expect((await client.send('PATCH', '/me', { name: 'Ali', phone })).status).toBe(400);
+    expect(await client.user()).toMatchObject({ phone: null });
+    for (const path of ['/bonuses/telegram', '/game/start']) {
+      expect(await client.send('POST', path)).toMatchObject({ status: 403, body: { code: 'phone_required' } });
+    }
+    expect((await client.send('PATCH', '/me', { name: 'Ali', phone: '90 123 45 67' })).body).toMatchObject({ phone: '+998901234567' });
+    expect((await client.send('POST', '/bonuses/telegram')).status).toBe(200);
+    expect((await client.send('PATCH', '/me', { name: 'Ali', phone: '' })).status).toBe(400);
+  });
+
+  it('is finished by the number given with an order', async () => {
+    const client = await newcomer();
+    const placed = await client.send<Order>('POST', '/orders', order());
+    expect(placed.status).toBe(201);
+    expect((await client.user()).phone).toBe('+998901234567');
   });
 });

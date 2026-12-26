@@ -1,6 +1,6 @@
 import { deliveryFee, type CreateOrderInput, type Product } from '@sofia/shared';
 import { useMutation } from '@tanstack/react-query';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBasket } from 'lucide-react';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, ApiError, queryClient, useProducts, useSession } from '../../lib/api';
@@ -42,7 +42,7 @@ export function CartPage() {
       <div className="page-head"><h1>{t.cart.title}</h1></div>
       {removed && <p className="banner" role="status">{t.cart.removed}</p>}
       {Object.keys(cart).length === 0 ? (
-        <Notice title={t.cart.empty} text={t.cart.emptyText} icon={<ShoppingBag />}>
+        <Notice title={t.cart.empty} text={t.cart.emptyText} icon={<ShoppingBasket />}>
           <Link className="button" to="/gullar">{t.common.toCatalog}</Link>
         </Notice>
       ) : products.isPending ? (

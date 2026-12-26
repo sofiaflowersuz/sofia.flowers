@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  availableDates, defaultSlot, deliveryFee, endOptions, gameReward, inPriceRange, isValidSlot, minGameDuration,
+  availableDates, defaultSlot, deliveryFee, endOptions, gameReward, isValidSlot, minGameDuration,
   nextStatus, normalizePhone, pointsFor, startOptions, tashkentNow,
 } from '../src/index.js';
 
@@ -18,15 +18,6 @@ describe('pricing', () => {
     expect(deliveryFee(600_001, 'delivery', 'courier')).toBe(0);
     expect(deliveryFee(990_000, 'delivery', 'express')).toBe(45_000);
     expect(deliveryFee(300_000, 'pickup', 'express')).toBe(0);
-  });
-
-  it('AC-2: price ranges', () => {
-    const prices = [300_000, 500_000, 750_000, 1_000_000, 1_250_000];
-    const matching = (id: 'all' | 'low' | 'mid' | 'high') => prices.filter((p) => inPriceRange(p, id));
-    expect(matching('all')).toEqual(prices);
-    expect(matching('low')).toEqual([300_000, 500_000]);
-    expect(matching('mid')).toEqual([500_000, 750_000, 1_000_000]);
-    expect(matching('high')).toEqual([1_250_000]);
   });
 });
 

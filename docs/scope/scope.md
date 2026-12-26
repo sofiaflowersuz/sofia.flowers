@@ -34,7 +34,7 @@ Spec [0001](../specs/0001-sofia-flowers-shop.md) · code in `./`
 ## Slice 1: Buyurtma berish
 
 ### 2. Catalog & promotions · in-progress
-Bugungi gullar, narx filtri, ball belgisi va aksiya bo'limi.
+Bugungi gullar, ball belgisi va aksiya bo'limi.
 **Done when:** AC-1, AC-2, AC-3 bajariladi.
 - [x] Design it (spec): `/architect catalog & promotions`
 - [x] Build it: `/develop catalog & promotions`

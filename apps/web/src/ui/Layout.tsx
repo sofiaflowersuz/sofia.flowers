@@ -1,4 +1,4 @@
-import { CircleUserRound, Flower2, Gift, House, MapPin, Phone, ShoppingBag, Tag } from 'lucide-react';
+import { CircleUserRound, Flower2, Gift, House, MapPin, Phone, ShoppingBasket, Tag } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { countItems, useCart } from '../lib/cart';
@@ -10,8 +10,8 @@ const tabs = [
   { to: '/gullar', key: 'flowers', Icon: Flower2 },
   { to: '/aksiya', key: 'sale', Icon: Tag },
   { to: '/bonuslar', key: 'bonus', Icon: Gift },
-  { to: '/savat', key: 'cart', Icon: ShoppingBag },
   { to: '/kabinet', key: 'account', Icon: CircleUserRound },
+  { to: '/savat', key: 'cart', Icon: ShoppingBasket },
 ] as const;
 
 export function Layout() {
@@ -19,6 +19,8 @@ export function Layout() {
   const { pathname } = useLocation();
   const count = countItems(useCart());
   useEffect(() => {
+    // The shop page has two addresses and scrolls between them itself.
+    if (pathname === '/' || pathname === '/gullar') return;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
@@ -42,14 +44,14 @@ export function Layout() {
             ))}
           </nav>
           <div className="top-actions">
+            <Link to="/kabinet" className="round top-account" aria-label={t.nav.account}><CircleUserRound aria-hidden="true" /></Link>
+            <Link to="/savat" className="round" aria-label={`${t.nav.cart}: ${count}`}>
+              <ShoppingBasket aria-hidden="true" />
+              {count > 0 && <span key={count} className="count">{count}</span>}
+            </Link>
             <button type="button" className="round lang" onClick={toggleLang} aria-label={t.common.otherLanguage}>
               {lang === 'uz' ? 'RU' : 'UZ'}
             </button>
-            <Link to="/kabinet" className="round top-account" aria-label={t.nav.account}><CircleUserRound aria-hidden="true" /></Link>
-            <Link to="/savat" className="round" aria-label={`${t.nav.cart}: ${count}`}>
-              <ShoppingBag aria-hidden="true" />
-              {count > 0 && <span key={count} className="count">{count}</span>}
-            </Link>
           </div>
         </div>
       </header>

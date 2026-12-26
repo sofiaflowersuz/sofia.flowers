@@ -7,7 +7,7 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Customer } from '../auth/session.service.js';
 import { fail, PAGE_SIZE, toPage } from '../common/http.js';
 import type { Db, Tx } from '../db/database.js';
-import { orderItems, orders, products, referrals } from '../db/schema.js';
+import { customers, orderItems, orders, products, referrals } from '../db/schema.js';
 import { DB } from '../db/token.js';
 import { toAdminOrder, toOrder } from './order.mapper.js';
 import { PointsService } from './points.service.js';
@@ -96,6 +96,8 @@ export class OrdersService {
       })
       .returning();
     const items = await tx.insert(orderItems).values(lines.map((line) => ({ ...line, orderId: order!.id }))).returning();
+    // The number typed at checkout also finishes a registration that was left without one.
+    if (customer && !customer.phone) await tx.update(customers).set({ phone: input.phone }).where(eq(customers.id, customer.id));
     if (customer && input.pointsToUse > 0) {
       await this.points.change(tx, {
         customerId: customer.id, amount: -input.pointsToUse, reason: 'spend', orderId: order!.id,

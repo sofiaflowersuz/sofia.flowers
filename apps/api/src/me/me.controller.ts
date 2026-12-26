@@ -14,7 +14,7 @@ import { OrdersService } from '../orders/orders.service.js';
 const pageSchema = z.object({ page: z.coerce.number().int().min(0).max(10_000).default(0) });
 const profileSchema = z.object({
   name: z.string().trim().max(80).transform((v) => v || null),
-  phone: z.union([z.literal('').transform(() => null), phoneSchema]),
+  phone: phoneSchema,
 });
 
 @Controller('me')

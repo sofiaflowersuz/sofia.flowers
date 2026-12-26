@@ -64,6 +64,12 @@ export const useProducts = () =>
 export const useSession = () =>
   useQuery({ queryKey: ['session'], queryFn: () => request<SessionInfo>('GET', '/auth/session') });
 
+/** The customer once registration is finished, which takes a phone number. Before that they are treated as a guest. */
+export function useCustomer(): SessionUser | null {
+  const user = useSession().data?.user;
+  return user?.phone ? user : null;
+}
+
 export const useGameStats = (enabled: boolean) =>
   useQuery({ queryKey: ['mine', 'game'], enabled, queryFn: () => request<{ best: number }>('GET', '/game/stats') });
 

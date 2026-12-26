@@ -3,7 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import { gameReward, minGameDuration } from '@sofia/shared';
 import { and, eq, isNull, max, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { CurrentCustomer, CustomerGuard } from '../auth/guards.js';
+import { CurrentCustomer, RegisteredGuard } from '../auth/guards.js';
 import type { Customer } from '../auth/session.service.js';
 import { fail, ZodPipe } from '../common/http.js';
 import type { Db } from '../db/database.js';
@@ -16,7 +16,7 @@ const finishSchema = z.object({ obstacles: z.int().min(0).max(10_000) });
 const TOLERANCE = 0.9;
 
 @Controller('game')
-@UseGuards(CustomerGuard)
+@UseGuards(RegisteredGuard)
 export class GameController {
   constructor(
     @Inject(DB) private readonly db: Db,

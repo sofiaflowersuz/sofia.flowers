@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router';
 import { useI18n } from './lib/i18n';
 import { AccountPage } from './pages/Account';
-import { FlowersPage, HomePage, SalePage } from './pages/Catalog';
+import { SalePage, ShopPage } from './pages/Catalog';
 import { CartPage } from './pages/cart/Cart';
 import { DonePage } from './pages/Done';
 import { PrivacyPage } from './pages/Privacy';
@@ -29,8 +29,10 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="gullar" element={<FlowersPage />} />
+        <Route element={<ShopPage />}>
+          <Route index element={null} />
+          <Route path="gullar" element={null} />
+        </Route>
         <Route path="aksiya" element={<SalePage />} />
         <Route path="bonuslar" element={<Suspense fallback={waiting}><BonusPage /></Suspense>} />
         <Route path="bepul" element={<Navigate to="/bonuslar" replace />} />

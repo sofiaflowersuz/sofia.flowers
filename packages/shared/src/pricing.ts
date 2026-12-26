@@ -17,16 +17,3 @@ export function deliveryFee(subtotal: number, fulfillment: Fulfillment, method: 
   if (method === 'express') return EXPRESS_FEE;
   return subtotal > FREE_COURIER_ABOVE ? 0 : COURIER_FEE;
 }
-
-export const PRICE_RANGES = [
-  { id: 'all', min: 0, max: Infinity },
-  { id: 'low', min: 300_000, max: 500_000 },
-  { id: 'mid', min: 500_000, max: 1_000_000 },
-  { id: 'high', min: 1_000_001, max: Infinity },
-] as const;
-export type PriceRangeId = (typeof PRICE_RANGES)[number]['id'];
-
-export function inPriceRange(price: number, id: PriceRangeId): boolean {
-  const range = PRICE_RANGES.find((r) => r.id === id)!;
-  return price >= range.min && price <= range.max;
-}

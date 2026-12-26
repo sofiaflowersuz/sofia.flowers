@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { draw } from '../game/draw';
 import { Engine } from '../game/engine';
-import { api, queryClient, useGameStats, useSession } from '../lib/api';
+import { api, queryClient, useCustomer, useGameStats } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { createStore } from '../lib/store';
 
@@ -13,7 +13,7 @@ const localBest = createStore<number>('sofia.best', 0, (saved) => (Number.isInte
 
 export function Game() {
   const { t, points, error } = useI18n();
-  const user = useSession().data?.user ?? null;
+  const user = useCustomer();
   const stats = useGameStats(user !== null);
   const deviceBest = localBest.use();
   const best = user ? (stats.data?.best ?? 0) : deviceBest;
@@ -130,6 +130,7 @@ export function Game() {
       <div className="page-head">
         <h2>{t.game.title}</h2>
         <p>{t.game.lead}</p>
+        <p className="game-rotate">{t.game.rotate}</p>
         {!user && <p className="field-hint">{t.game.guest}</p>}
       </div>
       <div ref={stage} className="game">

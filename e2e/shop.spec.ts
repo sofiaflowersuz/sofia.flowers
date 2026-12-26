@@ -9,23 +9,23 @@ async function signIn(page: Page, email: string) {
   await page.goto('/kabinet');
   await page.getByLabel(/Lokal sinov/).fill(email);
   await page.getByRole('button', { name: 'Kirish' }).click();
+  const phone = page.getByLabel('Telefon raqamingiz');
+  await expect(phone).toBeVisible();
+  if (await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).isVisible()) {
+    await phone.fill('901234567');
+    await page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
+  }
   await expect(page.getByText('Ball balansi')).toBeVisible();
 }
 
 const add = (page: Page, name: string) => page.getByRole('button', { name: `Savatga: ${name}` }).click();
 
-test('AC-1, AC-2: catalogue, points and the price filter', async ({ page }) => {
+test('AC-1: catalogue and points', async ({ page }) => {
   await page.goto('/gullar');
   const cards = page.locator('.card');
   await expect(cards).toHaveCount(13);
   await expect(cards.first()).toContainText('+99 000 ball');
   await shot(page, 'flowers');
-  await page.getByRole('button', { name: '300 000 – 500 000' }).click();
-  await expect(cards).toHaveCount(7);
-  await page.getByRole('button', { name: '500 000 – 1 000 000' }).click();
-  await expect(cards).toHaveCount(6);
-  await page.getByRole('button', { name: '1 000 000 dan yuqori' }).click();
-  await expect(page.getByText('Bu narxda hozircha gul yo‘q')).toBeVisible();
   await page.goto('/aksiya');
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('−50%');
@@ -147,8 +147,9 @@ test('AC-13: flying past 4 obstacles and saving earns 1000 points', async ({ pag
   await expect(page.locator('.balance-value')).toHaveText('1 000 ball');
 });
 
-test('AC-17: no sideways scrolling at 360px in either language', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+// The smallest phone, a common one, and a phone held sideways.
+for (const [width, height] of [[320, 568], [360, 740], [844, 390]] as const) test(`AC-17: no sideways scrolling at ${width}px in either language`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
   await page.goto('/gullar');
   await add(page, '«Jumiliya» Oq-Pushti Atirgullar');
   for (const lang of ['uz', 'ru']) {
@@ -281,22 +282,50 @@ test('an admin adds a flower with a photo, then changes its price', async ({ pag
   expect(await sold()).toBeUndefined();
 });
 
-test('the home page leads to the flowers page', async ({ page }) => {
+test('home and flowers are one page, and the menu follows the scroll', async ({ page }) => {
+  const menu = (name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true });
+  const title = page.getByRole('heading', { name: 'Bugungi gullar' });
+  const top = () => title.evaluate((e) => e.getBoundingClientRect().top);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('gul yaxshiroq aytadi');
-  await expect(page.locator('.card')).toHaveCount(0);
+  await expect(page.locator('.card')).toHaveCount(13);
+  await expect(menu('Bosh sahifa')).toHaveAttribute('aria-current', 'page');
+  await page.waitForTimeout(shots ? 1200 : 200);
   await shot(page, 'home');
+
+  await page.mouse.move(200, 400);
+  await expect(async () => {
+    await page.mouse.wheel(0, 700);
+    await expect(page).toHaveURL(/\/gullar$/, { timeout: 300 });
+  }).toPass();
+  await expect(menu('Gullar')).toHaveAttribute('aria-current', 'page');
+  await expect(async () => {
+    await page.mouse.wheel(0, -900);
+    await expect(page).toHaveURL(/5174\/$/, { timeout: 300 });
+  }).toPass();
+
+  await menu('Gullar').click();
+  await expect.poll(top).toBeLessThan(260);
+  await expect(page).toHaveURL(/\/gullar$/);
+  await menu('Bosh sahifa').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
   await page.getByRole('link', { name: 'Atirgullar' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Atirgullar');
   await expect(page.locator('.card')).toHaveCount(2);
+  await expect(page).toHaveURL(/turi=roses/);
+  await page.waitForTimeout(1300);
+  await expect(page).toHaveURL(/gullar\?turi=roses/);
   await page.getByRole('button', { name: 'Filtrni olib tashlash: Atirgullar' }).click();
   await expect(page.locator('.card')).toHaveCount(13);
-  await page.goBack();
-  await page.getByRole('navigation').getByRole('link', { name: 'Gullar', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bugungi gullar');
-  expect((await page.locator('.catalogue-head').boundingBox())!.y).toBeLessThan(200);
-  await page.setViewportSize({ width: 1280, height: 860 });
+
+  // A direct link opens at the flowers.
+  await page.goto('/savat');
+  await page.goto('/gullar');
+  await expect.poll(top).toBeLessThan(260);
+  await page.setViewportSize({ width: 1900, height: 900 });
   await page.goto('/');
+  expect(await page.locator('.catalogue .grid').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(5);
+  await page.waitForTimeout(shots ? 1200 : 0);
+  await page.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await Promise.all([...document.images].map((i) => i.decode().catch(() => 0))); });
   await shot(page, 'desktop-home');
 });
 
@@ -323,4 +352,41 @@ test('three bonuses: the game, Instagram and Telegram', async ({ page, context }
   await page.goto('/kabinet');
   await expect(page.locator('.balance-value')).toHaveText('1 000 ball');
   await expect(page.getByText('Instagram obunasi')).toBeVisible();
+});
+
+test('nobody registers without a phone number', async ({ page }) => {
+  await page.goto('/kabinet');
+  await page.getByLabel(/Lokal sinov/).fill('raqamsiz@example.com');
+  await page.getByRole('button', { name: 'Kirish' }).click();
+  const register = page.getByRole('button', { name: 'Ro‘yxatdan o‘tish' });
+  await register.click();
+  await expect(page.getByText('Raqamni to‘liq kiriting: 9 ta raqam')).toBeVisible();
+  await shot(page, 'register');
+  await page.getByLabel('Telefon raqamingiz').fill('90123');
+  await register.click();
+  await page.reload();
+  await expect(register).toBeVisible();
+  await expect(page.getByText('Ball balansi')).toHaveCount(0);
+  await page.goto('/bonuslar');
+  await expect(page.getByText(/telefon raqamingizni kiriting/)).toBeVisible();
+  await page.goto('/kabinet');
+  await page.getByLabel('Telefon raqamingiz').fill('901234567');
+  await register.click();
+  await expect(page.getByText('Ball balansi')).toBeVisible();
+});
+
+test('inside Telegram the sign-in page offers to open the browser', async ({ browser }) => {
+  const agent = 'Mozilla/5.0 (Linux; Android 14; SM-A546E; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0 Mobile Safari/537.36';
+  for (const [userAgent, inside] of [[agent, true], [agent.replace('; wv', ''), false]] as const) {
+    const page = await (await browser.newContext({ userAgent, viewport: { width: 360, height: 740 } })).newPage();
+    await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: null, admin: null, googleEnabled: true, devLogin: false } }));
+    await page.goto('/kabinet');
+    await expect(page.getByRole('link', { name: 'Google orqali kirish' })).toBeVisible();
+    const out = page.getByRole('link', { name: 'Brauzerda ochish' });
+    await expect(out).toHaveCount(inside ? 1 : 0);
+    if (inside) {
+      await expect(out).toHaveAttribute('href', /^intent:\/\/localhost:5174\/kabinet#Intent;scheme=https;/);
+      await shot(page, 'telegram-signin');
+    }
+  }
 });

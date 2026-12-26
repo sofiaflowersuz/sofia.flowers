@@ -101,3 +101,6 @@ progress::-moz-progress-bar { background: #f29ab3; }
   .product-form { grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
   .product-back, .product-form > h2 { grid-column: 1 / -1; }
 }
+.account.register { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin-inline: auto; }
+.outside { display: grid; justify-items: start; gap: var(--s3); padding: var(--s4); border-radius: 14px; background: var(--amber-soft); color: var(--amber-ink); }
+.outside .field-hint { margin: 0; color: inherit; }

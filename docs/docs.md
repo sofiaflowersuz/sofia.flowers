@@ -18,7 +18,7 @@ Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot 
 
 | Sahifa | Maqsad |
 |---|---|
-| Gullar (bosh sahifa) | "Bugungi gullar" katalogi, narx filtri |
+| Gullar (bosh sahifa) | "Bugungi gullar" katalogi, bosh sahifaning davomi |
 | Aksiya | Chegirmaga tushgan gullar ro'yxati |
 | Bonuslar | Uchta bonus: gullar parvozi o'yini (7.3), Instagram va Telegram obunasi (har biri bir marta +1000 ball) |
 | Savat | Tanlangan mahsulotlar, yetkazib berish, buyurtmachi ma'lumoti, to'lov |
@@ -28,7 +28,7 @@ Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot 
 
 - Bosh sahifada **13 ta** mahsulot (hozirgi holat).
 - Har bir mahsulot kartasida: rasm, nom, narx (so'm), ball qiymati.
-- **Narx filtri**: Barchasi, 300 000–500 000, 500 000–1 000 000, 1 000 000 dan yuqori.
+- Narx filtri olib tashlangan. Gullar kompyuterda bir qatorda 5 ta, telefonda 2 ta.
 - Mahsulot narxlari hozircha 300 000 dan 990 000 so'mgacha.
 - **Alohida tafsilot sahifasi yo'q.** Mahsulot haqidagi qo'shimcha ma'lumot (tavsif, tarkibi) keyinroq egasi tomonidan beriladi. Hozircha karta bo'sh qoladi.
 - Mahsulotlarni qo'shish, tahrirlash va narx o'zgartirish hozircha dasturchi tomonidan qilinadi. Admin panel keyinroq qo'shiladi (11-bo'lim).
@@ -108,7 +108,7 @@ Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot 
 
 ## 8. Kabinet
 
-- Kirish: **Google** orqali.
+- Kirish: **Google** orqali. Ro'yxatdan o'tish telefon raqami kiritilgandan keyin tugaydi, raqamsiz kabinet, o'yin balli va bonuslar yopiq.
 - Ko'rsatiladi: ballar balansi, buyurtmalar tarixi, shaxsiy ma'lumotlar, taklif havolasi.
 
 ## 9. Til
@@ -150,8 +150,8 @@ Yo'q. Buyurtma telefon orqali tasdiqlanadi. Keyinchalik qo'shish mumkin.
 
 ## 14. Qabul mezonlari
 
-- **AC-1**: Bosh sahifada mahsulotlar, narx filtri va ball belgisi ko'rinadi.
-- **AC-2**: Narx filtri faqat tanlangan diapazondagi mahsulotlarni ko'rsatadi.
+- **AC-1**: Bosh sahifada mahsulotlar va ball belgisi ko'rinadi.
+- **AC-2**: (bekor qilingan) Narx filtri olib tashlandi.
 - **AC-3**: Ball = narxning 10 foizi.
 - **AC-4**: Savat jami = gullar narxi + yetkazib berish (bepul bo'lsa 0).
 - **AC-5**: 600 000 so'mdan yuqori buyurtmada oddiy kuryer bepul. Ekspress doim 45 000.

@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Check, ExternalLink, Gamepad2, Send } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { api, queryClient, useBonuses, useSession } from '../lib/api';
+import { api, queryClient, useBonuses, useCustomer } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { SHOP } from '../lib/shop';
 import { createStore } from '../lib/store';
@@ -21,7 +21,7 @@ const InstagramIcon = () => (
 
 export default function BonusPage() {
   const { t, points } = useI18n();
-  const user = useSession().data?.user ?? null;
+  const user = useCustomer();
   return (
     <div className="wrap page bonus-page">
       <div className="page-head">

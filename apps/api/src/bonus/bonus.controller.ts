@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, UseGuards }
 import { SOCIAL_NETWORKS, SOCIAL_REWARD, type SocialNetwork } from '@sofia/shared';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { CurrentCustomer, CustomerGuard } from '../auth/guards.js';
+import { CurrentCustomer, RegisteredGuard } from '../auth/guards.js';
 import type { Customer } from '../auth/session.service.js';
 import { fail, ZodPipe } from '../common/http.js';
 import type { Db } from '../db/database.js';
@@ -15,7 +15,7 @@ import { PointsService } from '../orders/points.service.js';
  * so the customer's word is taken, and each network pays an account once.
  */
 @Controller('bonuses')
-@UseGuards(CustomerGuard)
+@UseGuards(RegisteredGuard)
 export class BonusController {
   constructor(
     @Inject(DB) private readonly db: Db,

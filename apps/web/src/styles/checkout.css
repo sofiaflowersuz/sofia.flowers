@@ -1,4 +1,4 @@
-.checkout, .checkout-main { display: grid; gap: var(--s4); min-width: 0; }
+.checkout, .checkout-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 .checkout-main { counter-reset: step; }
 .checkout fieldset { display: grid; gap: var(--s4); counter-increment: step; }
 .checkout legend { float: left; display: flex; align-items: center; gap: var(--s3); width: 100%; }
@@ -80,3 +80,9 @@
 .done dt { min-width: 0; }
 .done dd { flex: none; max-width: 68%; }
 .done .button-row { justify-content: center; }
+
+@media (max-width: 359px) {
+  .line { gap: var(--s3); }
+  .line > img { width: 76px; height: 76px; }
+  .choice { padding-inline: var(--s3); }
+}

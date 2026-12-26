@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: var(--header); background: var(--white); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overscroll-behavior-y: none; scroll-padding-top: var(--header); background: var(--white); }
 body { margin: 0; background: var(--white); color: var(--leaf); font: 400 var(--text-md) / 1.55 var(--font-body); overflow-wrap: break-word; }
 h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 h1, h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; }
@@ -66,8 +66,8 @@ svg.lucide.divider { width: 14px; height: 14px; margin-top: var(--s1); overflow:
   :root { --header: 84px; }
   .wrap { padding-inline: var(--s6); }
   .logo img { width: 138px; }
-  .top-row { display: grid; grid-template-columns: 1fr auto 1fr; }
-  .top-actions { justify-content: flex-end; gap: var(--s2); }
+  .top-row { display: grid; grid-template-columns: 1fr auto auto 1fr; gap: var(--s5); }
+  .top-actions { gap: var(--s1); }
   .top-account { display: grid; }
   .tabs { position: static; display: flex; gap: var(--s6); height: auto; padding: 0; border: 0; background: none; }
   .tab { position: relative; min-height: 44px; color: var(--leaf); font-size: var(--text-sm); }
@@ -137,4 +137,23 @@ svg.lucide.divider { width: 14px; height: 14px; margin-top: var(--s1); overflow:
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* The smallest phones */
+@media (max-width: 359px) {
+  .wrap { padding-inline: 12px; }
+  .tab { font-size: 0.6875rem; }
+  .button { padding-inline: 18px; }
+}
+
+/* A phone held sideways: the two bars take as little height as they can */
+@media (max-height: 480px) {
+  :root { --header: 54px; --tabbar: 46px; }
+  .logo { padding-block: 4px; }
+  .logo img { width: 92px; }
+  .page { padding-top: var(--s4); }
+}
+@media (max-height: 480px) and (max-width: 859px) {
+  .tab { flex-direction: row; }
+  .tab-icon { width: 34px; }
 }

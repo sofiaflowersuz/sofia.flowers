@@ -1,10 +1,11 @@
 import { GAME_POINTS_CAP, type Order, type SessionInfo, type SessionUser } from '@sofia/shared';
 import { useMutation } from '@tanstack/react-query';
-import { Copy, Gamepad2, Gift, LogOut, Package, Share2, ShieldCheck } from 'lucide-react';
+import { Copy, ExternalLink, Gamepad2, Gift, LogOut, Package, Share2, ShieldCheck } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api, queryClient, useMyOrders, useMyPoints, useSession } from '../lib/api';
 import { useI18n } from '../lib/i18n';
+import { inAppBrowser, outsideLink, pageLink } from '../lib/inapp';
 import { savedReferral, signInUrl } from '../lib/referral';
 import { Field, fullPhone, LoadFailed, phoneDigits, PhoneInput, Skeleton } from '../ui/parts';
 
@@ -38,7 +39,7 @@ function SignIn({ session }: { session: SessionInfo }) {
         <p>{t.account.guestText}</p>
         {search.has('kirish') && <p className="form-error" role="alert">{t.account.failed}</p>}
         {session.googleEnabled
-          ? <a className="button" href={signInUrl('/kabinet')}>{t.account.google}</a>
+          ? <>{inAppBrowser && <OpenOutside />}<a className={inAppBrowser ? 'button secondary' : 'button'} href={signInUrl('/kabinet')}>{t.account.google}</a></>
           : <p className="field-hint">{t.account.googleOff}</p>}
         {session.devLogin && (
           <form className="dev-login" onSubmit={(e) => { e.preventDefault(); login.mutate(); }}>
@@ -54,6 +55,38 @@ function SignIn({ session }: { session: SessionInfo }) {
   );
 }
 
+/** Google blocks its sign-in page inside Telegram and Instagram, so the way out comes first there. */
+function OpenOutside() {
+  const { t } = useI18n();
+  return (
+    <div className="outside">
+      <p>{t.account.inApp}</p>
+      <a className="button" href={outsideLink('/kabinet')} target="_blank" rel="noreferrer">{t.account.openBrowser}<ExternalLink aria-hidden="true" /></a>
+      <CopyButton text={pageLink('/kabinet')} secondary />
+      <p className="field-hint">{t.account.inAppHint}</p>
+    </div>
+  );
+}
+
+function CopyButton({ text, secondary }: { text: string; secondary?: boolean }) {
+  const { t } = useI18n();
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard is blocked: the person can still use the app's own menu or select the link.
+    }
+  }
+  return (
+    <button type="button" className={secondary ? 'button secondary' : 'button'} onClick={() => void copy()}>
+      <Copy aria-hidden="true" /><span aria-live="polite">{copied ? t.account.copied : t.account.copy}</span>
+    </button>
+  );
+}
+
 function Profile({ user }: { user: SessionUser }) {
   const { t, points } = useI18n();
   const logout = useMutation({
@@ -64,6 +97,15 @@ function Profile({ user }: { user: SessionUser }) {
       return queryClient.invalidateQueries({ queryKey: ['session'] });
     },
   });
+  const end = (
+    <div className="button-row account-end">
+      {user.isAdmin && <Link className="button" to="/admin"><ShieldCheck aria-hidden="true" />{t.nav.admin}</Link>}
+      <button type="button" className="button light" disabled={logout.isPending} onClick={() => logout.mutate()}>
+        <LogOut aria-hidden="true" />{t.account.logout}
+      </button>
+    </div>
+  );
+  if (!user.phone) return <div className="account register"><ProfileForm user={user} />{end}</div>;
   return (
     <div className="account">
       <section className="balance">
@@ -80,29 +122,14 @@ function Profile({ user }: { user: SessionUser }) {
       <Orders />
       <History />
       <ProfileForm user={user} />
-      <div className="button-row account-end">
-        {user.isAdmin && <Link className="button" to="/admin"><ShieldCheck aria-hidden="true" />{t.nav.admin}</Link>}
-        <button type="button" className="button light" disabled={logout.isPending} onClick={() => logout.mutate()}>
-          <LogOut aria-hidden="true" />{t.account.logout}
-        </button>
-      </div>
+      {end}
     </div>
   );
 }
 
 function Invite({ code }: { code: string }) {
   const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}/?ref=${code}`;
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Clipboard is blocked: the link stays selectable in the field.
-    }
-  }
   return (
     <section className="sheet">
       <h2>{t.account.invite}</h2>
@@ -111,7 +138,7 @@ function Invite({ code }: { code: string }) {
         {(props) => <input {...props} type="text" readOnly value={link} onFocus={(e) => e.target.select()} />}
       </Field>
       <div className="button-row">
-        <button type="button" className="button" onClick={() => void copy()}><Copy aria-hidden="true" /><span aria-live="polite">{copied ? t.account.copied : t.account.copy}</span></button>
+        <CopyButton text={link} />
         {'share' in navigator && (
           <button type="button" className="button secondary" onClick={() => void navigator.share({ title: 'Sofia Flowers', text: t.account.shareText, url: link }).catch(() => undefined)}>
             <Share2 aria-hidden="true" />{t.account.share}
@@ -186,9 +213,10 @@ function ProfileForm({ user }: { user: SessionUser }) {
   const [name, setName] = useState(user.name ?? '');
   const [phone, setPhone] = useState(phoneDigits(user.phone));
   const [checked, setChecked] = useState(false);
-  const badPhone = phone !== '' && !fullPhone(phone);
+  const badPhone = !fullPhone(phone);
+  const registering = !user.phone;
   const save = useMutation({
-    mutationFn: () => api.saveProfile(name, phone && fullPhone(phone)),
+    mutationFn: () => api.saveProfile(name, fullPhone(phone)),
     onSuccess: (updated) =>
       queryClient.setQueryData<SessionInfo>(['session'], (old) => old && { ...old, user: updated }),
   });
@@ -199,18 +227,19 @@ function ProfileForm({ user }: { user: SessionUser }) {
   }
   return (
     <section className="sheet">
-      <h2>{t.account.profile}</h2>
+      <h2>{registering ? t.account.finish : t.account.profile}</h2>
+      {registering && <p>{t.account.finishText}</p>}
       <p className="field-hint">{user.email}</p>
       <form onSubmit={submit} noValidate>
         <div className="pair">
           <Field label={t.cart.name}>
             {(props) => <input {...props} type="text" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}
           </Field>
-          <Field label={t.cart.phone} error={checked && badPhone ? t.cart.errPhone : undefined}>
+          <Field label={t.cart.phone} error={checked && badPhone ? t.cart.errPhone : undefined} optional={false}>
             {(props) => <PhoneInput {...props} value={phone} onChange={setPhone} />}
           </Field>
         </div>
-        <button type="submit" className="button" disabled={save.isPending}>{t.account.save}</button>
+        <button type="submit" className="button" disabled={save.isPending}>{registering ? t.account.register : t.account.save}</button>
         <span className="saved" role="status">{save.isSuccess && t.account.saved}</span>
         {save.isError && <p className="form-error" role="alert">{error(save.error)}</p>}
       </form>

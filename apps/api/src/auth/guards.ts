@@ -21,6 +21,20 @@ export class CustomerGuard implements CanActivate {
   }
 }
 
+/** Signing in with Google is only half of registration: points are for customers who also left a phone number. */
+@Injectable()
+export class RegisteredGuard extends CustomerGuard {
+  constructor(@Inject(SessionService) sessions: SessionService) {
+    super(sessions);
+  }
+
+  override async canActivate(context: ExecutionContext): Promise<boolean> {
+    await super.canActivate(context);
+    if (!context.switchToHttp().getRequest<AuthedRequest>().customer!.phone) throw fail(HttpStatus.FORBIDDEN, 'phone_required');
+    return true;
+  }
+}
+
 @Injectable()
 export class AdminGuard implements CanActivate {
   constructor(
@@ -47,7 +61,7 @@ export class OwnerGuard implements CanActivate {
   }
 }
 
-/** The signed in customer. Only valid behind CustomerGuard. */
+/** The signed in customer. Only valid behind CustomerGuard or RegisteredGuard. */
 export const CurrentCustomer = createParamDecorator(
   (_: unknown, context: ExecutionContext) => context.switchToHttp().getRequest<AuthedRequest>().customer!,
 );
