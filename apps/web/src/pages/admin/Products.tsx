@@ -186,7 +186,7 @@ function ProductForm({ product, onClose }: { product: AdminProduct | null; onClo
         <Field label={t.admin.descriptionRu} hint={t.admin.descriptionRuHint} optional>
           {(props) => <textarea {...props} rows={3} maxLength={MAX_DESCRIPTION} value={form.descriptionRu} onChange={(e) => change({ descriptionRu: e.target.value })} />}
         </Field>
-        {([['available', t.admin.availableHint], ['onHome'], ['onSale']] as const).map(([key, hint]) => (
+        {([['available', t.admin.availableHint], ['onHome'], ['onSale', t.admin.onSaleHint]] as const).map(([key, hint]) => (
           <label key={key} className="toggle">
             <input type="checkbox" checked={form[key]} onChange={(e) => change({ [key]: e.target.checked })} />
             <span><strong>{t.admin[key]}</strong>{hint && <small>{hint}</small>}</span>

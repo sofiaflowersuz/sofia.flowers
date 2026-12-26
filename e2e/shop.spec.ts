@@ -23,8 +23,10 @@ const add = (page: Page, name: string) => page.getByRole('button', { name: `Sava
 test('AC-1: catalogue and points', async ({ page }) => {
   await page.goto('/gullar');
   const cards = page.locator('.card');
-  await expect(cards).toHaveCount(13);
+  await expect(cards).toHaveCount(14);
   await expect(cards.first()).toContainText('+99 000 ball');
+  // Flowers on sale are in the full list too.
+  await expect(cards.filter({ hasText: 'Gigant Buket' })).toContainText('−50%');
   await shot(page, 'flowers');
   await page.goto('/aksiya');
   await expect(cards).toHaveCount(1);
@@ -241,7 +243,7 @@ test('an admin adds a flower with a photo, then changes its price', async ({ pag
   await expect(page.getByLabel(/^Narxi/)).toHaveValue(/^450\s000$/);
   await page.getByLabel('Tavsif (o‘zbekcha)').fill('21 ta oq atirgul, savatda');
   // Kept off the flowers page, because other tests count the flowers there.
-  await page.getByLabel('Gullar sahifasida').uncheck();
+  await page.getByLabel(/^Gullar sahifasida/).uncheck();
   await shot(page, 'admin-product-form');
   await page.getByRole('button', { name: 'Saqlash' }).click();
   await expect(page.getByText(/^Saqlandi/)).toBeVisible();
@@ -287,7 +289,7 @@ test('home and flowers are one page, and the menu follows the scroll', async ({ 
   const title = page.getByRole('heading', { name: 'Bugungi gullar' });
   const top = () => title.evaluate((e) => e.getBoundingClientRect().top);
   await page.goto('/');
-  await expect(page.locator('.card')).toHaveCount(13);
+  await expect(page.locator('.card')).toHaveCount(14);
   await expect(menu('Bosh sahifa')).toHaveAttribute('aria-current', 'page');
   await page.waitForTimeout(shots ? 1200 : 200);
   await shot(page, 'home');
@@ -315,7 +317,7 @@ test('home and flowers are one page, and the menu follows the scroll', async ({ 
   await page.waitForTimeout(1300);
   await expect(page).toHaveURL(/gullar\?turi=roses/);
   await page.getByRole('button', { name: 'Filtrni olib tashlash: Atirgullar' }).click();
-  await expect(page.locator('.card')).toHaveCount(13);
+  await expect(page.locator('.card')).toHaveCount(14);
 
   // A direct link opens at the flowers.
   await page.goto('/savat');

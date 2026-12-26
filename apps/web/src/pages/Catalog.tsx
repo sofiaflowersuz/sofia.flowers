@@ -196,7 +196,7 @@ function Flowers() {
         </div>
       )}
       <ProductGrid
-        filter={(p) => p.onHome && (!kind || p.category === kind) && (!lovedOnly || loved.includes(p.id))}
+        filter={(p) => (p.onHome || p.onSale) && (!kind || p.category === kind) && (!lovedOnly || loved.includes(p.id))}
         empty={
           <Notice title={t.catalog.empty} text={t.catalog.emptyText} icon={<Flower2 />}>
             <button type="button" className="button" onClick={showAll}>{t.catalog.showAll}</button>

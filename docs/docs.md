@@ -39,7 +39,7 @@ Yuqori panel: logotip, til almashtirish (hozir **RU**), savat tugmasi (mahsulot 
 
 ## 4. Aksiya
 
-- Chegirmaga tushgan gullar alohida bo'limda ko'rsatiladi.
+- Chegirmaga tushgan gullar alohida bo'limda ham, umumiy gullar ro'yxatida ham ko'rsatiladi.
 - Aksiyadagi mahsulotning yangi narxi va eski narxi ko'rsatiladi (aniq ko'rinish keyin tasdiqlanadi).
 
 ## 5. Savat

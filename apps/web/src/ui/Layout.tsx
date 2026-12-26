@@ -44,7 +44,6 @@ export function Layout() {
             ))}
           </nav>
           <div className="top-actions">
-            <Link to="/kabinet" className="round top-account" aria-label={t.nav.account}><CircleUserRound aria-hidden="true" /></Link>
             <Link to="/savat" className="round" aria-label={`${t.nav.cart}: ${count}`}>
               <ShoppingBasket aria-hidden="true" />
               {count > 0 && <span key={count} className="count">{count}</span>}
